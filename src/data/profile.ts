@@ -1,164 +1,226 @@
+// Every fact here comes from CV v9.0 (Nov 2026) and the master profile.
+// Wording rules carried over from the profile's "Forbidden claims" block:
+// PowerStar scope is "most of Robi Axiata's national network", never "nationwide";
+// the Huawei title is System Engineer, never "AI Engineer"; D-Ready is UK based, remote.
+
+export type Tone = "lime" | "yellow" | "pink" | "lavender";
+
 export const profile = {
   name: "Ahnaf Samin",
-  role: "AI/ML Engineer, Production Analytics & LLM Workflows",
-  tagline:
-    "I help teams ship AI/ML features that cut manual work, improve decisions, and create measurable business impact.",
+  role: "AI Engineer",
   location: "Dhaka, Bangladesh",
   email: "ahnaf.samin7@gmail.com",
-  phone: "+8801754466100",
   github: "https://github.com/saminista7",
-  linkedin: "https://www.linkedin.com/in/ahnafsamin7/",
-  heroStats: [
-    { label: "Industry Experience", value: "System Engineer at Huawei Technologies Ltd." },
-    { label: "Delivery Approach", value: "Fast Iteration with Measurable Outcomes" },
-    { label: "Core Specialization", value: "AI/ML and LLM Workflow Automation" },
+  linkedin: "https://www.linkedin.com/in/ahnafsaminbd7/",
+  scholar: "https://scholar.google.com/citations?user=47pPaFUAAAAJ",
+  orcid: "https://orcid.org/0009-0004-1047-6632",
+
+  typed: ["agentic AI", "RAG systems", "voice agents", "LLM evals", "forecasts"],
+
+  summary:
+    "Right now I'm the sole developer and technical lead of RAISE-Me, a four-agent platform for skills assessment, training and employment. Before that I spent nearly two years at Huawei putting forecasting, anomaly detection and KPI analytics to work on a live telecom network.",
+
+  proof: ["3 peer-reviewed papers", "4× Galloping Horse Award"],
+
+  tools: [
+    "OpenAI",
+    "Anthropic Claude",
+    "Google Gemini",
+    "LangGraph",
+    "LangChain",
+    "MCP",
+    "pgvector",
+    "FastAPI",
+    "Next.js",
+    "LiveKit",
+    "WebRTC",
+    "PyTorch",
+    "Hugging Face",
+    "Docker",
+    "GCP",
+    "PostgreSQL",
   ],
-  services: [
+
+  capabilities: [
     {
-      title: "AI/ML Solution Engineering",
-      text: "From business problem to production-ready system: model design, evaluation, and deployment support.",
+      kicker: "Orchestration",
+      title: "Multi-agent systems that route themselves",
+      text: "Four agents across OpenAI, Anthropic and Gemini behind one inference layer: per-task model routing, automatic fallback, streaming, and schema-validated structured outputs.",
+      visual: "routing",
+      tone: "lime" as Tone,
     },
     {
-      title: "LLM + RAG Workflows",
-      text: "Practical GenAI features with retrieval, prompting, and guardrails that are reliable in real user flows.",
+      kicker: "Retrieval",
+      title: "Answers you can trace back to a source",
+      text: "Ingestion, chunking, embeddings and semantic search over PostgreSQL with pgvector, with every answer grounded in citations to the evidence it came from.",
+      visual: "citations",
+      tone: "yellow" as Tone,
     },
     {
-      title: "Data Analytics for Business Growth",
-      text: "Decision-grade KPI pipelines, automation, forecasting, and anomaly detection tied to business outcomes.",
+      kicker: "Multimodal",
+      title: "Talk to it instead of filling in a form",
+      text: "Text, uploaded documents, real-time speech and avatar-driven conversation over LiveKit and WebRTC, replacing form-based assessment with natural spoken interaction.",
+      visual: "voice",
+      tone: "pink" as Tone,
     },
     {
-      title: "NLP & Language-Centric AI",
-      text: "NLP systems for sentiment, intent, and context extraction, including Bangla-language applications.",
+      kicker: "Evaluation",
+      title: "Quality you measure, not hope for",
+      text: "Rubric-based LLM scoring and regression tests over fixed scenarios, plus explainability, bias monitoring and audit trails. Context engineering keeps long sessions accurate and affordable.",
+      visual: "evals",
+      tone: "lavender" as Tone,
     },
   ],
-  highlights: [
+
+  experience: [
     {
-      title: "System Engineer (AI/ML-Focused Analytics)",
-      org: "Huawei Technologies Ltd.",
-      period: "Jul 2024 - Present",
+      id: "dready",
+      tab: "D-Ready",
+      title: "AI Engineer",
+      org: "Digital Readiness & Intelligent Systems Ltd (D-Ready)",
+      where: "Remote, UK based",
+      period: "Apr 2026 – Present",
       points: [
-        "Built production Python + SQL pipelines to support model-ready datasets and AI-assisted analytics.",
-        "Applied forecasting and anomaly detection methods on RF data to improve proactive decision-making.",
-        "Delivered automated reporting workflows that reduced manual effort and increased operational speed.",
+        "Sole developer and technical lead for RAISE-Me, an agentic AI platform for skills assessment, training and employment, taken from concept to working product.",
+        "Four-agent system orchestrated across OpenAI, Anthropic and Gemini behind a unified inference layer with per-task routing, automatic fallback and streaming.",
+        "Retrieval end to end: document ingestion, chunking, embeddings, semantic search over pgvector, and citation-grounded answers.",
+        "Multimodal inference with real-time speech and avatar conversation via LiveKit and WebRTC.",
+        "Evaluation harness with rubric-based LLM scoring and regression tests; explainability, bias monitoring and audit trails.",
+        "Shipped the full stack solo (Next.js, FastAPI, Node.js, PostgreSQL on GCP with Docker), with Claude Code and Cursor at the core of the workflow.",
       ],
     },
     {
-      title: "Associate Growth Engineer (Analytics)",
+      id: "huawei",
+      tab: "Huawei",
+      title: "System Engineer (Analytics and AI Automation)",
+      org: "Huawei Technologies Co., Ltd.",
+      where: "Dhaka, Bangladesh",
+      period: "Jul 2024 – Apr 2026",
+      points: [
+        "Built a natural-language KPI query system: engineers ask network-performance questions in plain language and get answers generated straight from telecom datasets, no manual SQL.",
+        "Project lead for PowerStar 2.0 across most of Robi Axiata's national network, using KPI analytics and predictive modelling to reach 7.79% energy savings from pilot to permanent rollout.",
+        "ML models for KPI forecasting and anomaly detection, surfaced in a CX KPI dashboard that sped up root-cause analysis during large network swap operations.",
+        "Python ETL pipelines joining LTE and GSM datasets, automating processing, feature generation, KPI analysis and reporting.",
+      ],
+    },
+    {
+      id: "growth",
+      tab: "Growth and Analytics",
+      title: "Associate Growth Engineer",
       org: "Growth and Analytics Ltd.",
-      period: "May 2024 - Jun 2024",
+      where: "Remote, UK based",
+      period: "May 2024 – Jun 2024",
       points: [
-        "Implemented tracking and analytics with Mixpanel and Google Tag Manager.",
-        "Delivered user behavior and campaign insights for product and marketing iterations.",
+        "Built and instrumented web platforms with Webflow, Framer and Figma.",
+        "Analysed user behaviour with Mixpanel, Google Tag Manager and JavaScript.",
       ],
     },
   ],
+
+  stats: [
+    { value: "7.79%", label: "power saved by PowerStar 2.0 on Robi Axiata's network" },
+    { value: "4×", label: "Galloping Horse Awards at Huawei, 2024 to 2026" },
+    { value: "3", label: "peer-reviewed deep learning papers" },
+    { value: "96.05%", label: "test accuracy, 4-class brain MRI, 1.46M parameters" },
+  ],
+
   projects: [
     {
-      name: "ASR Evaluation and Inference System",
+      name: "Autonomous Trading Agentic AI",
       description:
-        "End-to-end full-stack ASR platform for Bangla and English speech with evaluation pipelines, API serving, and interactive web UI.",
-      tech: ["Python", "FastAPI", "Streamlit", "Whisper", "Docker", "MLflow"],
-      thumbnail: "/images/projects/asr_system.png",
-      link: "https://github.com/saminista7/asr-evaluation-system",
-    },
-    {
-      name: "Autonomous Trading Agentic AI MVP",
-      description:
-        "Autonomous trading agent MVP that demonstrates agent orchestration, tool use, state handling, and explainable reasoning.",
-      tech: ["Python", "Agentic AI", "LLM Workflows", "System Design"],
-      thumbnail: "/images/projects/project-trading-agent.png",
+        "An agentic workflow with typed tools, multi-step reasoning, validated outputs and deterministic guardrails on every action.",
+      tech: ["Python", "Agents", "Tool calling", "Guardrails"],
+      thumbnail: "/images/projects/project-trading-agent.png" as string | null,
       link: "https://github.com/saminista7/autonomous_trading_agentic_ai_mvp",
+      tone: "lime" as Tone,
     },
     {
-      name: "Bangla Sarcasm Emoji NLP",
+      name: "ENF Timestamp Forensics",
       description:
-        "NLP pipeline for Bangla sarcasm and sentiment detection with emoji-aware feature engineering and machine learning baselines.",
-      tech: ["Python", "NLP", "Sentiment Analysis", "Feature Engineering"],
-      thumbnail: "/images/projects/project-bangla-nlp.jpg",
+        "Parses open power-grid frequency data and matches short frequency traces against long references fast, using FFT cross-correlation and prefix sums.",
+      tech: ["Python", "Signal processing", "FFT"],
+      thumbnail: null as string | null,
+      link: "https://github.com/saminista7/enf-timestamp-forensics",
+      tone: "yellow" as Tone,
+    },
+    {
+      name: "ASR Evaluation System",
+      description:
+        "Reproducible pipelines for benchmarking Bangla and English speech recognition models, with text normalisation and automated WER/CER scoring.",
+      tech: ["Python", "Whisper", "FastAPI", "Docker"],
+      thumbnail: "/images/projects/asr_system.png" as string | null,
+      link: "https://github.com/saminista7/asr-evaluation-system",
+      tone: "pink" as Tone,
+    },
+    {
+      name: "Bangla Sarcasm and Emoji NLP",
+      description:
+        "Transformer-based Bengali sarcasm and offensive-language detection that reads emoji as context instead of stripping them.",
+      tech: ["Transformers", "mBERT", "NLP"],
+      thumbnail: "/images/projects/project-bangla-nlp.jpg" as string | null,
       link: "https://github.com/saminista7/bangla-sarcasm-emoji-nlp",
-    },
-    {
-      name: "GlowForge Churn Analysis (SQL)",
-      description:
-        "Product churn diagnosis project using SQL analytics to identify major churn drivers and propose retention-focused actions.",
-      tech: ["SQL", "Cohort Analysis", "Behavior Analytics", "Retention"],
-      thumbnail: "/images/projects/project-churn-sql.png",
-      link: "https://github.com/saminista7/glowForge_churn_analysis_sql",
-    },
-    {
-      name: "AUST Canteen Website",
-      description:
-        "Full-stack canteen management web app with live search, ordering workflows, and dashboard management.",
-      tech: ["HTML", "JavaScript", "Tailwind CSS", "SQL"],
-      thumbnail: "/images/projects/project-canteen-web.png",
-      link: "https://github.com/saminista7/aust_canteen_website",
-    },
-    {
-      name: "E-Ghatak Android App",
-      description:
-        "Android matchmaking application with Firebase-backed real-time data and elimination-style profile interactions.",
-      tech: ["Android", "Java", "Firebase", "Mobile UX"],
-      thumbnail: "/images/projects/project-eghatak-mobile.png",
-      link: "https://github.com/saminista7/e-ghatak-android-app",
-    },
-    {
-      name: "Surviving AUST Game",
-      description:
-        "2D academic game using C++ and OpenGL with level progression and obstacle-driven mechanics.",
-      tech: ["C++", "OpenGL", "Game Development", "Academic Project"],
-      thumbnail: "/images/projects/project-surviving-aust-game.png",
-      link: "https://github.com/saminista7/surviving-aust-game",
-    },
-    {
-      name: "My Event Planner (Java)",
-      description:
-        "Object-oriented Java desktop app for event planning workflows with a JFrame-based interface.",
-      tech: ["Java", "OOP", "Desktop App", "GUI"],
-      thumbnail: "/images/projects/project-event-planner-java.png",
-      link: "https://github.com/saminista7/my_event_planner_java",
-    },
-    {
-      name: "Responsive Travel Website",
-      description:
-        "Front-end travel website focused on responsive layouts, interaction polish, and visual hierarchy.",
-      tech: ["HTML", "CSS", "JavaScript", "Responsive Design"],
-      thumbnail: "/images/projects/project-travel-website.png",
-      link: "https://github.com/saminista7/Responsive-Travel-Website",
-    },
-    {
-      name: "Happy New Year Responsive Website",
-      description:
-        "Responsive front-end web project demonstrating modern layout composition and mobile-first adaptation.",
-      tech: ["HTML", "CSS", "Responsive Design", "UI Basics"],
-      thumbnail: "/images/projects/project-newyear-website.png",
-      link: "https://github.com/saminista7/happy_new_year_responsive_website",
+      tone: "lavender" as Tone,
     },
   ],
-  achievements: [
-    "Galloping Horse Award - Power Star Project Lead (Huawei, 2026)",
-    "Galloping Horse Award - Best Insight Presentation (Huawei, 2025)",
-    "Galloping Horse Award - SEC Rising Star (Huawei, 2024)",
-    "Performance-Based Compensation (PBC): Grade A (Huawei, 2024H2, 2025H1)",
+
+  earlierWork: [
+    { name: "GlowForge churn analysis (SQL)", link: "https://github.com/saminista7/glowForge_churn_analysis_sql" },
+    { name: "AUST canteen web app", link: "https://github.com/saminista7/aust_canteen_website" },
+    { name: "e-Ghatak Android app", link: "https://github.com/saminista7/e-ghatak-android-app" },
+    { name: "Surviving AUST, a C++/OpenGL game", link: "https://github.com/saminista7/surviving-aust-game" },
+    { name: "My Event Planner (Java)", link: "https://github.com/saminista7/my_event_planner_java" },
   ],
-  research: [
-    "2 peer-reviewed research publications in AI/ML and applied analytics.",
-    "Applied NLP experimentation across sentiment, sarcasm, and language-centric modeling.",
+
+  publications: [
+    {
+      title: "Hybrid Deep Learning for Smart Grid SCADA Intrusion Detection with Mutual Information Feature Selection",
+      venue: "Scientific Reports (Nature Portfolio)",
+      year: "2026",
+      note: "CNN-Transformer-BiGRU hybrid with mutual-information feature selection; 0.94 ROC-AUC.",
+      doi: "10.1038/s41598-026-70577-4",
+    },
+    {
+      title: "PruDensNet: A Parameter Efficient Depthwise Separable CNN for MRI Based Brain Tumor Classification",
+      venue: "Frontiers in Medicine",
+      year: "2026",
+      note: "Depthwise separable CNN with SE blocks and SpatialGate; 96.05% test accuracy on a four-class MRI benchmark.",
+      doi: "10.3389/fmed.2026.1743015",
+    },
+    {
+      title: "Emoji Infused Bengali Sarcasm and Offensive Language Analysis",
+      venue: "IEEE ICCIT",
+      year: "2025",
+      note: "Introduced AUST-Sarc, a public Bengali dataset of 2,649 sentences with emoji-based context.",
+      doi: "10.1109/ICCIT68739.2025.11491479",
+    },
   ],
-  skills: [
-    "Python",
-    "SQL",
-    "PyTorch",
-    "TensorFlow",
-    "scikit-learn",
-    "OpenAI API",
-    "Hugging Face",
-    "LangChain",
-    "FAISS",
-    "ChromaDB",
-    "FastAPI",
-    "Power BI",
-    "Tableau",
-    "Pandas",
-    "NumPy",
+
+  awards: [
+    {
+      title: "PowerStar 2.0 Project Leader",
+      year: "2026",
+      text: "Led the pilot and rollout of Huawei's AI-powered energy optimisation solution: 7.79% power savings on Robi Axiata's network.",
+    },
+    {
+      title: "CX Swap Dashboard",
+      year: "2026",
+      text: "A KPI dashboard for Robi Axiata's Dhaka modernisation, supporting the Ericsson-to-Huawei vendor swap.",
+    },
+    {
+      title: "Best Insight Presentation",
+      year: "2025",
+      text: "Found energy-saving opportunities in KPI data and turned them into decisions the business could act on.",
+    },
+    {
+      title: "SEC Rising Star",
+      year: "2024",
+      text: "Analytics automation and a natural-language KPI query system that made network data easy to reach.",
+    },
   ],
+
+  education: {
+    degree: "B.Sc. in Computer Science and Engineering",
+    school: "Ahsanullah University of Science and Technology",
+    period: "2020 – 2024",
+  },
 };
