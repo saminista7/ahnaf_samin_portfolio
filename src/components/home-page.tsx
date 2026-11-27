@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { Reveal } from "@/components/reveal";
 import { PhysicsStage, type StageItem } from "@/components/physics-stage";
+import { Interactions, smoothScrollTo } from "@/components/interactions";
 
 /* ============================================================ small pieces */
 
@@ -155,6 +156,20 @@ function CountUp({ value }: { value: string }) {
   return <span ref={ref}>{shown}</span>;
 }
 
+/** Splits a heading into words that rise one after another as it scrolls in. */
+function Words({ text }: { text: string }) {
+  return (
+    <span className="words">
+      {text.split(" ").map((w, i, all) => (
+        <span key={i} className="w" style={{ ["--wi" as string]: i }}>
+          {w}
+          {i < all.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /* ============================================================ capability visuals */
 
 function CapabilityVisual({ kind }: { kind: string }) {
@@ -247,8 +262,13 @@ function WithRaise({ text }: { text: string }) {
 /* ============================================================ sections */
 
 function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const contentFade = useTransform(scrollYProgress, [0, 0.8], [1, 0.15]);
+  const figureY = useTransform(scrollYProgress, [0, 1], [0, 90]);
 
   const stickers: StageItem[] = [
     {
@@ -278,8 +298,8 @@ function Hero() {
   ];
 
   return (
-    <section className="hero">
-      <div className="hero-content" ref={contentRef}>
+    <section className="hero" ref={heroRef}>
+      <motion.div className="hero-content" ref={contentRef} style={{ y: contentY, opacity: contentFade }}>
         <p className="eyebrow rise" style={{ ["--d" as string]: "0ms" }}>
           {profile.name} · {profile.role} · {profile.location}
         </p>
@@ -302,9 +322,11 @@ function Hero() {
             Get in touch
           </a>
         </div>
-      </div>
+      </motion.div>
 
       <div className="hero-figure" ref={figureRef}>
+        <motion.div className="figure-parallax" style={{ y: figureY }}>
+          <div className="figure-tilt" data-tilt="10">
         <Image
           src="/images/ahnaf-portrait.png"
           alt="Ahnaf Samin"
@@ -314,6 +336,8 @@ function Hero() {
           className="figure-img"
           sizes="(max-width: 720px) 70vw, 400px"
         />
+          </div>
+        </motion.div>
         <a href={profile.raiseme} target="_blank" rel="noreferrer" className="figure-tag">
           <span className="dot" /> Building RAISE-Me <ArrowUpRight size={14} />
         </a>
@@ -321,6 +345,78 @@ function Hero() {
 
       <PhysicsStage items={stickers} obstacles={[contentRef, figureRef]} spawn="sides" start="load" className="hero-stage" />
       <p className="stage-hint">drag them around</p>
+    </section>
+  );
+}
+
+function Trust() {
+  const names = profile.trust;
+  return (
+    <section className="trust" aria-label="Organisations and journals">
+      <p className="trust-label">Shipped for operators and teams at, and published in</p>
+      <div className="trust-marquee">
+        <div className="trust-track">
+          {[...names, ...names].map((n, i) => (
+            <span key={i} className="trust-item" aria-hidden={i >= names.length}>
+              {n}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Showcase() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 20%"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.82, 1]);
+  const rotateX = useTransform(scrollYProgress, [0, 1], [24, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], [80, 0]);
+  return (
+    <section className="showcase-wrap" aria-label="Current project" ref={ref}>
+      <motion.div className="window" style={{ scale, rotateX, y, transformPerspective: 1400 }}>
+        <div className="window-bar">
+          <span className="lights">
+            <i />
+            <i />
+            <i />
+          </span>
+          <a className="url" href={profile.raiseme} target="_blank" rel="noreferrer">
+            raiseme.io
+          </a>
+        </div>
+        <div className="window-body">
+          <div className="window-head">
+            <span>RAISE-Me</span>
+            <span>Skills · Training · Employment</span>
+            <a href={profile.raiseme} target="_blank" rel="noreferrer" className="window-visit">
+              Visit raiseme.io <ArrowUpRight size={14} />
+            </a>
+          </div>
+          <h2 className="window-big">FOUR AGENTS</h2>
+          <div className="agents">
+            {[
+              ["Evaluate-Me", "assesses skills by voice and documents", "lime"],
+              ["Train-Me", "builds the learning path", "yellow"],
+              ["Jobify-Me", "matches roles to evidence", "pink"],
+              ["Place-Me", "supports the placement", "lavender"],
+            ].map(([name, what, tone], i) => (
+              <div key={name} className={`agent tone-${tone}`} style={{ ["--i" as string]: i }} data-tilt="12">
+                <strong>{name}</strong>
+                <span>{what}</span>
+              </div>
+            ))}
+          </div>
+          <Scribble kind="circle" className="scrib-window" />
+          <span className="hand-note">
+            built solo,
+            <br />
+            concept → product
+          </span>
+          <Scribble kind="arrow" className="scrib-arrow" />
+        </div>
+      </motion.div>
     </section>
   );
 }
@@ -341,10 +437,10 @@ function Toolbox() {
       <div className="container toolbox-head">
         <Reveal>
           <h2 className="section-title">
-            The stack I ship with
+            <Words text="The stack I ship with" />
             <Scribble kind="underline" className="scrib-title" />
           </h2>
-          <p className="section-lede">From model APIs down to the database. Go on, drag one.</p>
+          <p className="section-lede">From model APIs down to the database.</p>
         </Reveal>
       </div>
       <PhysicsStage items={items} start="inview" className="toolbox-stage" />
@@ -379,7 +475,7 @@ function Capabilities() {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const span = el.offsetHeight;
-    window.scrollTo({ top: top + (span * (i + 0.5)) / caps.length - window.innerHeight * 0.6, behavior: "smooth" });
+    smoothScrollTo(top + (span * (i + 0.5)) / caps.length - window.innerHeight * 0.6, 0);
   };
   const cur = caps[active];
 
@@ -388,7 +484,7 @@ function Capabilities() {
       <div className="container caps-grid">
         <div className="caps-sticky">
           <h2 className="mega">
-            Agentic AI, shipped{" "}
+            <Words text="Agentic AI, shipped" />{" "}
             <span className="mega-mark">
               end to end
               <Scribble kind="underline" className="scrib-under" />
@@ -434,7 +530,7 @@ function Capabilities() {
                 stepRefs.current[i] = n;
               }}
             >
-              <div className={`caps-card tone-${c.tone}`}>
+              <div className={`caps-card tone-${c.tone}`} data-tilt="4">
                 <span className="caps-card-label">
                   0{i + 1} · {c.kicker}
                 </span>
@@ -453,9 +549,14 @@ function Capabilities() {
 }
 
 function Ribbons() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const xa = useTransform(scrollYProgress, [0, 1], ["0%", "-22%"]);
+  const xb = useTransform(scrollYProgress, [0, 1], ["-22%", "0%"]);
   const a = ["AGENTIC AI", "RAG", "VOICE AGENTS", "LLM EVALS", "FORECASTING", "MCP", "FULL STACK"];
   const row = (cls: string, dir: string) => (
     <div className={`ribbon ${cls}`}>
+      <motion.div className="ribbon-shift" style={{ x: dir === "to-left" ? xa : xb }}>
       <div className={`ribbon-track ${dir}`}>
         {[...a, ...a, ...a].map((t, i) => (
           <span key={i}>
@@ -463,10 +564,11 @@ function Ribbons() {
           </span>
         ))}
       </div>
+      </motion.div>
     </div>
   );
   return (
-    <div className="ribbons" aria-hidden="true">
+    <div className="ribbons" aria-hidden="true" ref={ref}>
       {row("ribbon-lime", "to-left")}
       {row("ribbon-pink", "to-right")}
     </div>
@@ -480,7 +582,9 @@ function Experience() {
     <section id="experience" className="section">
       <div className="container">
         <Reveal>
-          <h2 className="section-title">Where I&apos;ve done it</h2>
+          <h2 className="section-title">
+            <Words text="Where I've shipped it" />
+          </h2>
         </Reveal>
         <LayoutGroup>
           <div className="tabs" role="tablist" aria-label="Experience">
@@ -542,7 +646,7 @@ function Stats() {
       <div className="container band-grid">
         {profile.stats.map((s, i) => (
           <Reveal key={s.label}>
-            <div className={`stat stat-${i}`}>
+            <div className={`stat stat-${i}`} data-tilt="10">
               <span className="stat-value">
                 <CountUp value={s.value} />
               </span>
@@ -588,7 +692,7 @@ function Projects() {
       <div className="projects-sticky">
         <div className="container projects-head">
           <h2 className="section-title">
-            Things I built on my own time
+            <Words text="Side builds, on my own time" />
             <Scribble kind="underline" className="scrib-title" />
           </h2>
           {pinned && (
@@ -599,7 +703,7 @@ function Projects() {
         </div>
         <motion.div ref={trackRef} className="projects-track" style={pinned ? { x } : undefined}>
           {profile.projects.map((p, i) => (
-            <a key={p.name} href={p.link} target="_blank" rel="noreferrer" className={`project tilt-${i % 2 ? "r" : "l"}`}>
+            <a key={p.name} href={p.link} target="_blank" rel="noreferrer" className={`project tilt-${i % 2 ? "r" : "l"}`} data-tilt="6" data-cursor="open ↗">
               <div className={`project-media tone-${p.tone}`}>
                 {p.thumbnail ? (
                   <Image src={p.thumbnail} alt="" fill sizes="(max-width: 900px) 85vw, 520px" />
@@ -674,15 +778,15 @@ function Awards() {
         <div className="awards-list">
           <Reveal>
             <h2 className="section-title">
-              Four Galloping Horse Awards
+              <Words text="Four Galloping Horse Awards" />
               <Scribble kind="underline" className="scrib-title" />
             </h2>
-            <p className="section-lede">Huawei Technologies, 2024 to 2026.</p>
+            <p className="section-lede">Huawei Technologies, 2024 to 2026, alongside a Grade A performance rating in both 2024 review cycles.</p>
           </Reveal>
           <div className="awards">
             {profile.awards.map((a, i) => (
               <Reveal key={a.title}>
-                <article className={`award tone-border-${i % 4}`}>
+                <article className={`award tone-border-${i % 4}`} data-tilt="6">
                   <span className="award-year">{a.year}</span>
                   <h3>{a.title}</h3>
                   <p>{a.text}</p>
@@ -749,7 +853,7 @@ function Contact() {
     <section id="contact" className="cta">
       <div className="container cta-inner">
         <h2 className="cta-title">
-          Building something with AI?{" "}
+          <Words text="Building something with AI?" />{" "}
           <span className="cta-mark">Let&apos;s talk.</span>
         </h2>
         <p className="cta-sub">Email is fastest. I&apos;m in Dhaka (UTC+6) and usually reply within a day.</p>
@@ -783,10 +887,18 @@ function Contact() {
 /* ============================================================ page */
 
 export function HomePage() {
+  const { scrollY } = useScroll();
+  const [navHidden, setNavHidden] = useState(false);
+  useMotionValueEvent(scrollY, "change", (v) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    if (Math.abs(v - prev) < 4) return;
+    setNavHidden(v > prev && v > 240);
+  });
   return (
     <div className="site">
+      <Interactions />
       <div className="progress" aria-hidden="true" />
-      <header className="nav">
+      <header className={`nav ${navHidden ? "nav-hidden" : ""}`}>
         <nav className="nav-inner" aria-label="Main">
           <div className="nav-links">
             <a href="#work">Work</a>
@@ -813,53 +925,8 @@ export function HomePage() {
       <main>
         <Hero />
 
-        {/* SHOWCASE WINDOW */}
-        <section className="showcase-wrap" aria-label="Current project">
-          <Reveal>
-            <div className="window">
-              <div className="window-bar">
-                <span className="lights">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <a className="url" href={profile.raiseme} target="_blank" rel="noreferrer">
-                  raiseme.io
-                </a>
-              </div>
-              <div className="window-body">
-                <div className="window-head">
-                  <span>RAISE-Me</span>
-                  <span>Skills · Training · Employment</span>
-                  <a href={profile.raiseme} target="_blank" rel="noreferrer" className="window-visit">
-                    Visit raiseme.io <ArrowUpRight size={14} />
-                  </a>
-                </div>
-                <h2 className="window-big">FOUR AGENTS</h2>
-                <div className="agents">
-                  {[
-                    ["Evaluate-Me", "assesses skills by voice and documents", "lime"],
-                    ["Train-Me", "builds the learning path", "yellow"],
-                    ["Jobify-Me", "matches roles to evidence", "pink"],
-                    ["Place-Me", "supports the placement", "lavender"],
-                  ].map(([name, what, tone], i) => (
-                    <div key={name} className={`agent tone-${tone}`} style={{ ["--i" as string]: i }}>
-                      <strong>{name}</strong>
-                      <span>{what}</span>
-                    </div>
-                  ))}
-                </div>
-                <Scribble kind="circle" className="scrib-window" />
-                <span className="hand-note">
-                  sole developer,
-                  <br />
-                  concept → product
-                </span>
-                <Scribble kind="arrow" className="scrib-arrow" />
-              </div>
-            </div>
-          </Reveal>
-        </section>
+        <Trust />
+        <Showcase />
 
         <Toolbox />
         <Capabilities />

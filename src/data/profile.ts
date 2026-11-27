@@ -19,7 +19,17 @@ export const profile = {
   typed: ["agentic AI", "RAG systems", "voice agents", "LLM evals", "forecasts"],
 
   summary:
-    "Right now I'm the sole developer and technical lead of RAISE-Me, a four-agent platform for skills assessment, training and employment. Before that I spent nearly two years at Huawei putting forecasting, anomaly detection and KPI analytics to work on a live telecom network.",
+    "I take agentic AI products from idea to working software. I built RAISE-Me on my own, concept to product: four agents across OpenAI, Anthropic and Gemini, with retrieval, real-time voice and evals. Before that, at Huawei, I led an AI energy-optimisation rollout across most of Robi Axiata's national network that cut power use by 7.79%, and won four Galloping Horse Awards in under two years.",
+
+  trust: [
+    "Huawei Technologies",
+    "Robi Axiata",
+    "TashiCell, Bhutan",
+    "D-Ready, UK",
+    "Scientific Reports",
+    "Frontiers in Medicine",
+    "IEEE ICCIT",
+  ],
 
   proof: ["4 agents shipped solo", "4× Galloping Horse Award"],
 
@@ -100,8 +110,10 @@ export const profile = {
       points: [
         "Built a natural-language KPI query system: engineers ask network-performance questions in plain language and get answers generated straight from telecom datasets, no manual SQL.",
         "Project lead for PowerStar 2.0 across most of Robi Axiata's national network, using KPI analytics and predictive modelling to reach 7.79% energy savings from pilot to permanent rollout.",
-        "ML models for KPI forecasting and anomaly detection, surfaced in a CX KPI dashboard that sped up root-cause analysis during large network swap operations.",
-        "Python ETL pipelines joining LTE and GSM datasets, automating processing, feature generation, KPI analysis and reporting.",
+        "Forecast suppressed LTE traffic with statistical and ML models (WinsCloud); the forecast fed the proposal that won a 2025 Robi purchase order for new sites and cell expansions.",
+        "Built a 50+ module KPI management tool for Robi Axiata and TashiCell (Bhutan) across LTE, GSM, NR and UMTS counters, automating ingestion and reporting.",
+        "ML models for KPI forecasting and anomaly detection, surfaced in a CX KPI dashboard that sped up root-cause analysis during the Ericsson-to-Huawei swap in Dhaka.",
+        "Python ETL pipelines joining LTE and GSM datasets, cutting reporting time by about 40% and manual workload by about half.",
       ],
     },
     {
@@ -121,8 +133,8 @@ export const profile = {
   stats: [
     { value: "7.79%", label: "power saved by PowerStar 2.0 on Robi Axiata's network" },
     { value: "4", label: "production agents in RAISE-Me, built solo" },
-    { value: "3", label: "LLM providers behind one inference layer" },
-    { value: "4×", label: "Galloping Horse Awards at Huawei" },
+    { value: "40%", label: "less time spent on network reporting after I automated it" },
+    { value: "4×", label: "Galloping Horse Awards at Huawei, in under two years" },
   ],
 
   projects: [
