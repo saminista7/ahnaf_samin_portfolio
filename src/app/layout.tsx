@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, DM_Sans, Poppins } from "next/font/google";
 import "./globals.css";
+import "./motion.css";
 
 const display = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
 const body = DM_Sans({ subsets: ["latin"], variable: "--font-body" });

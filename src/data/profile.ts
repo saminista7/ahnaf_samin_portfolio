@@ -20,7 +20,7 @@ export const profile = {
   summary:
     "Right now I'm the sole developer and technical lead of RAISE-Me, a four-agent platform for skills assessment, training and employment. Before that I spent nearly two years at Huawei putting forecasting, anomaly detection and KPI analytics to work on a live telecom network.",
 
-  proof: ["3 peer-reviewed papers", "4× Galloping Horse Award"],
+  proof: ["4 agents shipped solo", "4× Galloping Horse Award"],
 
   tools: [
     "OpenAI",
@@ -119,9 +119,9 @@ export const profile = {
 
   stats: [
     { value: "7.79%", label: "power saved by PowerStar 2.0 on Robi Axiata's network" },
-    { value: "4×", label: "Galloping Horse Awards at Huawei, 2024 to 2026" },
-    { value: "3", label: "peer-reviewed deep learning papers" },
-    { value: "96.05%", label: "test accuracy, 4-class brain MRI, 1.46M parameters" },
+    { value: "4", label: "production agents in RAISE-Me, built solo" },
+    { value: "3", label: "LLM providers behind one inference layer" },
+    { value: "4×", label: "Galloping Horse Awards at Huawei" },
   ],
 
   projects: [
