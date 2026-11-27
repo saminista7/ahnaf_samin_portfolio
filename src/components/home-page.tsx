@@ -1,14 +1,17 @@
 "use client";
 
-import { ArrowUpRight, Github, Linkedin, Mail, GraduationCap, BookOpen } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { Reveal } from "@/components/reveal";
+import { PhysicsStage, type StageItem } from "@/components/physics-stage";
+import { GooglyEyes } from "@/components/googly-eyes";
 
-/* ---------- small pieces ---------- */
+/* ============================================================ small pieces */
 
 function Typewriter({ words }: { words: string[] }) {
   const [index, setIndex] = useState(0);
@@ -21,15 +24,12 @@ function Typewriter({ words }: { words: string[] }) {
     let delay = deleting ? 45 : 85;
     if (!deleting && text === word) delay = 1800;
     if (deleting && text === "") delay = 250;
-
     const t = setTimeout(() => {
       if (!deleting && text === word) setDeleting(true);
       else if (deleting && text === "") {
         setDeleting(false);
         setIndex((i) => i + 1);
-      } else {
-        setText(deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1));
-      }
+      } else setText(deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1));
     }, delay);
     return () => clearTimeout(t);
   }, [text, deleting, index, words]);
@@ -42,47 +42,60 @@ function Typewriter({ words }: { words: string[] }) {
   );
 }
 
-/** Hand-drawn style scribbles, drawn as SVG so they stay crisp. */
-function Scribble({ kind, className }: { kind: "underline" | "circle" | "arrow" | "sparks"; className?: string }) {
-  const common = {
+/** Hand-drawn marks. Paths use pathLength=1 so CSS can draw them in on scroll. */
+function Scribble({ kind, className }: { kind: "underline" | "circle" | "arrow" | "sparks" | "loop"; className?: string }) {
+  const p = {
     fill: "none",
     stroke: "currentColor",
     strokeWidth: 4,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
+    pathLength: 1,
   };
+  const svg = (viewBox: string, children: ReactNode) => (
+    <svg className={`scrib draw ${className ?? ""}`} viewBox={viewBox} aria-hidden="true">
+      {children}
+    </svg>
+  );
   if (kind === "underline")
-    return (
-      <svg className={className} viewBox="0 0 300 24" aria-hidden="true">
-        <path {...common} d="M4 16 C 70 6, 150 4, 296 10" />
-        <path {...common} strokeWidth={3} d="M30 21 C 110 13, 200 12, 270 16" />
-      </svg>
+    return svg(
+      "0 0 300 24",
+      <>
+        <path {...p} d="M4 16 C 70 6, 150 4, 296 10" />
+        <path {...p} strokeWidth={3} d="M30 21 C 110 13, 200 12, 270 16" />
+      </>,
     );
   if (kind === "circle")
-    return (
-      <svg className={className} viewBox="0 0 220 90" aria-hidden="true">
-        <path {...common} d="M150 8 C 60 0, 6 22, 10 48 C 14 78, 120 88, 190 70 C 230 58, 214 18, 130 12" />
-      </svg>
-    );
+    return svg("0 0 220 90", <path {...p} d="M150 8 C 60 0, 6 22, 10 48 C 14 78, 120 88, 190 70 C 230 58, 214 18, 130 12" />);
   if (kind === "arrow")
-    return (
-      <svg className={className} viewBox="0 0 120 80" aria-hidden="true">
-        <path {...common} d="M8 10 C 30 60, 70 66, 108 58" />
-        <path {...common} d="M92 44 L 110 58 L 90 70" />
-      </svg>
+    return svg(
+      "0 0 120 80",
+      <>
+        <path {...p} d="M8 10 C 30 60, 70 66, 108 58" />
+        <path {...p} d="M92 44 L 110 58 L 90 70" />
+      </>,
     );
-  return (
-    <svg className={className} viewBox="0 0 80 60" aria-hidden="true">
-      <path {...common} d="M10 50 L 22 18" />
-      <path {...common} d="M30 52 L 50 14" />
-      <path {...common} d="M44 54 L 70 34" />
-    </svg>
+  if (kind === "loop")
+    return svg(
+      "0 0 160 120",
+      <>
+        <path {...p} d="M10 20 C 60 0, 120 10, 100 50 C 85 80, 40 70, 60 45 C 80 20, 130 60, 140 100" />
+        <path {...p} d="M126 92 L 140 104 L 150 86" />
+      </>,
+    );
+  return svg(
+    "0 0 80 60",
+    <>
+      <path {...p} d="M10 50 L 22 18" />
+      <path {...p} d="M30 52 L 50 14" />
+      <path {...p} d="M44 54 L 70 34" />
+    </>,
   );
 }
 
-function SelectionBox({ children }: { children: React.ReactNode }) {
+function SelectionBox({ children, boxRef }: { children: ReactNode; boxRef?: React.Ref<HTMLDivElement> }) {
   return (
-    <div className="selection">
+    <div className="selection" ref={boxRef}>
       {["tl", "tm", "tr", "ml", "mr", "bl", "bm", "br"].map((p) => (
         <span key={p} className={`handle handle-${p}`} aria-hidden="true" />
       ))}
@@ -91,13 +104,65 @@ function SelectionBox({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ---------- capability visuals (built in HTML, no stock art) ---------- */
+/** Text that runs around a circle and spins. */
+function SpinBadge({ text, center }: { text: string; center: ReactNode }) {
+  const chars = text.split("");
+  return (
+    <span className="spin-badge">
+      <span className="spin-ring">
+        {chars.map((c, i) => (
+          <span key={i} style={{ transform: `rotate(${(360 / chars.length) * i}deg)` }}>
+            {c}
+          </span>
+        ))}
+      </span>
+      <span className="spin-center">{center}</span>
+    </span>
+  );
+}
+
+/** Counts up from zero when scrolled into view. Server HTML holds the final value. */
+function CountUp({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    const m = value.match(/^([\d.]+)(.*)$/);
+    const el = ref.current;
+    if (!m || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = parseFloat(m[1]);
+    const decimals = (m[1].split(".")[1] ?? "").length;
+    const suffix = m[2];
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) return; // already visible: leave it
+    setShown(`0${suffix}`);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const step = (now: number) => {
+          const k = Math.min(1, (now - t0) / 1400);
+          const eased = 1 - Math.pow(1 - k, 3);
+          setShown(`${(target * eased).toFixed(decimals)}${suffix}`);
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [value]);
+  return <span ref={ref}>{shown}</span>;
+}
+
+/* ============================================================ capability visuals */
 
 function CapabilityVisual({ kind }: { kind: string }) {
   if (kind === "routing")
     return (
       <div className="viz viz-routing">
-        <div className="viz-node viz-node-main">request</div>
+        <div className="viz-node-main">request</div>
         <svg className="viz-lines" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true">
           <path d="M150 0 C 150 60, 50 60, 50 120" />
           <path d="M150 0 L 150 120" />
@@ -153,7 +218,7 @@ function CapabilityVisual({ kind }: { kind: string }) {
             <strong>{score}</strong>
           </div>
           <div className="bar">
-            <span style={{ width: `${pct}%` }} />
+            <span style={{ ["--w" as string]: `${pct}%` }} />
           </div>
         </div>
       ))}
@@ -161,14 +226,508 @@ function CapabilityVisual({ kind }: { kind: string }) {
   );
 }
 
-/* ---------- the page ---------- */
+/* ============================================================ sections */
 
-export function HomePage() {
+function Hero() {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const figureRef = useRef<HTMLDivElement>(null);
+
+  const stickers: StageItem[] = [
+    {
+      id: "face",
+      w: 150,
+      h: 150,
+      shape: "circle",
+      className: "st-face",
+      node: <Image src="/images/ahnaf-face.png" alt="" width={150} height={150} draggable={false} />,
+    },
+    {
+      id: "eyes",
+      w: 128,
+      h: 128,
+      shape: "circle",
+      className: "st-yellow",
+      node: <GooglyEyes size={46} />,
+    },
+    {
+      id: "spin",
+      w: 140,
+      h: 140,
+      shape: "circle",
+      className: "st-lavender",
+      node: <SpinBadge text="AI ENGINEER • BUILDER • SHIPPER • " center="✦" />,
+    },
+    { id: "power", w: 210, h: 70, shape: "pill", className: "st-lime", node: <b>7.79% power saved</b> },
+    { id: "agents", w: 220, h: 70, shape: "pill", className: "st-pink", node: <b>4 agents · 1 developer</b> },
+    {
+      id: "horse",
+      w: 118,
+      h: 118,
+      shape: "circle",
+      className: "st-white",
+      node: (
+        <span className="st-horse">
+          <b>4×</b>
+          <span>Galloping Horse</span>
+        </span>
+      ),
+    },
+    { id: "where", w: 180, h: 56, shape: "pill", className: "st-white", node: <b>Dhaka · UTC+6</b>, desktopOnly: true },
+    { id: "cc", w: 190, h: 56, shape: "pill", className: "st-ink", node: <b>ships with Claude Code</b>, desktopOnly: true },
+  ];
+
+  return (
+    <section className="hero">
+      <div className="hero-content" ref={contentRef}>
+        <p className="eyebrow rise" style={{ ["--d" as string]: "0ms" }}>
+          {profile.name} · {profile.role} · {profile.location}
+        </p>
+        <div className="rise" style={{ ["--d" as string]: "120ms" }}>
+          <SelectionBox>
+            <h1 className="hero-title">
+              I build <br />
+              <Typewriter words={profile.typed} />
+            </h1>
+          </SelectionBox>
+        </div>
+        <p className="hero-sub rise" style={{ ["--d" as string]: "260ms" }}>
+          {profile.summary}
+        </p>
+        <div className="hero-ctas rise" style={{ ["--d" as string]: "380ms" }}>
+          <a href="#work" className="btn btn-lime">
+            See the work
+          </a>
+          <a href="#contact" className="btn btn-ghost">
+            Get in touch
+          </a>
+        </div>
+      </div>
+
+      <div className="hero-figure" ref={figureRef}>
+        <Image
+          src="/images/ahnaf-standing.png"
+          alt="Ahnaf Samin"
+          width={461}
+          height={900}
+          priority
+          className="figure-img"
+          sizes="(max-width: 720px) 60vw, 320px"
+        />
+        <span className="figure-note">
+          that&apos;s me,
+          <br />
+          probably thinking about evals
+        </span>
+        <Scribble kind="arrow" className="figure-arrow" />
+      </div>
+
+      <PhysicsStage items={stickers} obstacles={[contentRef, figureRef]} spawn="sides" start="load" className="hero-stage" />
+      <p className="stage-hint">psst, you can throw these around</p>
+    </section>
+  );
+}
+
+function Toolbox() {
+  const tones = ["st-lime", "st-yellow", "st-pink", "st-lavender", "st-white", "st-ink"];
+  const items: StageItem[] = profile.tools.map((t, i) => ({
+    id: `tool-${i}`,
+    w: Math.max(110, t.length * 15 + 54),
+    h: 60,
+    shape: "pill",
+    className: tones[i % tones.length],
+    node: <b>{t}</b>,
+    desktopOnly: i >= 11,
+  }));
+  return (
+    <section className="toolbox" aria-label="Tools I work with">
+      <div className="container toolbox-head">
+        <Reveal>
+          <h2 className="section-title">
+            The stack I ship with
+            <Scribble kind="underline" className="scrib-title" />
+          </h2>
+          <p className="section-lede">From model APIs down to the database. Go on, drag one.</p>
+        </Reveal>
+      </div>
+      <PhysicsStage items={items} start="inview" className="toolbox-stage" />
+      <ul className="sr-only">
+        {profile.tools.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Capabilities() {
+  const [active, setActive] = useState(0);
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const caps = profile.capabilities;
+
+  // Sticky cards never leave the viewport once pinned, so the active card comes
+  // from how far the stack has scrolled, not from intersection.
+  const { scrollYProgress } = useScroll({ target: stackRef, offset: ["start 60%", "end 60%"] });
+  useEffect(
+    () =>
+      scrollYProgress.on("change", (p) => {
+        setActive(Math.min(caps.length - 1, Math.max(0, Math.floor(p * caps.length))));
+      }),
+    [scrollYProgress, caps.length],
+  );
+
+  const jump = (i: number) => {
+    const el = stackRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = el.offsetHeight;
+    window.scrollTo({ top: top + (span * (i + 0.5)) / caps.length - window.innerHeight * 0.6, behavior: "smooth" });
+  };
+  const cur = caps[active];
+
+  return (
+    <section id="work" className="caps">
+      <div className="container caps-grid">
+        <div className="caps-sticky">
+          <h2 className="mega">
+            Agentic AI, shipped{" "}
+            <span className="mega-mark">
+              end to end
+              <Scribble kind="underline" className="scrib-under" />
+            </span>
+          </h2>
+          <div className="caps-tabs" role="tablist" aria-label="What I build">
+            {caps.map((c, i) => (
+              <button
+                key={c.kicker}
+                role="tab"
+                aria-selected={i === active}
+                className={`caps-tab ${i === active ? "is-active" : ""} tone-${c.tone}-hover`}
+                onClick={() => jump(i)}
+              >
+                <span className="caps-num">0{i + 1}</span> {c.kicker}
+              </button>
+            ))}
+          </div>
+          <div className="caps-copy">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={cur.title}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <h3>{cur.title}</h3>
+                <p>{cur.text}</p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="caps-stack" ref={stackRef}>
+          {caps.map((c, i) => (
+            <div
+              key={c.title}
+              className="caps-step"
+              data-i={i}
+              style={{ ["--i" as string]: i }}
+              ref={(n) => {
+                stepRefs.current[i] = n;
+              }}
+            >
+              <div className={`caps-card tone-${c.tone}`}>
+                <span className="caps-card-label">
+                  0{i + 1} · {c.kicker}
+                </span>
+                <CapabilityVisual kind={c.visual} />
+                <div className="caps-card-mobile">
+                  <h3>{c.title}</h3>
+                  <p>{c.text}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Ribbons() {
+  const a = ["AGENTIC AI", "RAG", "VOICE AGENTS", "LLM EVALS", "FORECASTING", "MCP", "FULL STACK"];
+  const row = (cls: string, dir: string) => (
+    <div className={`ribbon ${cls}`}>
+      <div className={`ribbon-track ${dir}`}>
+        {[...a, ...a, ...a].map((t, i) => (
+          <span key={i}>
+            {t} <i>✦</i>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div className="ribbons" aria-hidden="true">
+      {row("ribbon-lime", "to-left")}
+      {row("ribbon-pink", "to-right")}
+    </div>
+  );
+}
+
+function Experience() {
   const [activeJob, setActiveJob] = useState(profile.experience[0].id);
   const job = profile.experience.find((e) => e.id === activeJob) ?? profile.experience[0];
+  return (
+    <section id="experience" className="section">
+      <div className="container">
+        <Reveal>
+          <h2 className="section-title">Where I&apos;ve done it</h2>
+        </Reveal>
+        <LayoutGroup>
+          <div className="tabs" role="tablist" aria-label="Experience">
+            {profile.experience.map((e) => (
+              <button
+                key={e.id}
+                role="tab"
+                aria-selected={e.id === activeJob}
+                className={`tab ${e.id === activeJob ? "tab-active" : ""}`}
+                onClick={() => setActiveJob(e.id)}
+              >
+                {e.id === activeJob && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                <span className="tab-label">{e.tab}</span>
+              </button>
+            ))}
+          </div>
+        </LayoutGroup>
+        <div className="job" role="tabpanel">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={job.id}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="job-head">
+                <div>
+                  <h3>{job.title}</h3>
+                  <p className="job-org">
+                    {job.org} · {job.where}
+                  </p>
+                </div>
+                <span className="job-period">{job.period}</span>
+              </div>
+              <ul className="job-points">
+                {job.points.map((p, i) => (
+                  <motion.li
+                    key={p}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 * i + 0.1 }}
+                  >
+                    {p}
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
 
+function Stats() {
+  return (
+    <section className="band" aria-label="Results">
+      <div className="container band-grid">
+        {profile.stats.map((s, i) => (
+          <Reveal key={s.label}>
+            <div className={`stat stat-${i}`}>
+              <span className="stat-value">
+                <CountUp value={s.value} />
+              </span>
+              <span className="stat-label">{s.label}</span>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Projects() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(0);
+  const [pinned, setPinned] = useState(false);
+
+  useEffect(() => {
+    const measure = () => {
+      const wide = window.matchMedia("(min-width: 900px)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setPinned(wide && !reduced);
+      const track = trackRef.current;
+      if (track) setOverflow(Math.max(0, track.scrollWidth - window.innerWidth + 64));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -overflow]);
+  const bar = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+
+  return (
+    <section
+      id="projects"
+      ref={sectionRef}
+      className={`projects-wrap ${pinned ? "is-pinned" : ""}`}
+      style={pinned ? { height: `calc(100vh + ${overflow}px)` } : undefined}
+    >
+      <div className="projects-sticky">
+        <div className="container projects-head">
+          <h2 className="section-title">
+            Things I built on my own time
+            <Scribble kind="underline" className="scrib-title" />
+          </h2>
+          {pinned && (
+            <div className="projects-progress" aria-hidden="true">
+              <motion.span style={{ width: bar }} />
+            </div>
+          )}
+        </div>
+        <motion.div ref={trackRef} className="projects-track" style={pinned ? { x } : undefined}>
+          {profile.projects.map((p, i) => (
+            <a key={p.name} href={p.link} target="_blank" rel="noreferrer" className={`project tilt-${i % 2 ? "r" : "l"}`}>
+              <div className={`project-media tone-${p.tone}`}>
+                {p.thumbnail ? (
+                  <Image src={p.thumbnail} alt="" fill sizes="(max-width: 900px) 85vw, 520px" />
+                ) : (
+                  <svg viewBox="0 0 400 200" className="enf-art" aria-hidden="true">
+                    <path d="M0 110 C 40 80, 60 140, 100 100 S 160 60, 200 105 S 260 150, 300 95 S 360 70, 400 100" />
+                    <rect x="150" y="60" width="110" height="80" rx="6" />
+                  </svg>
+                )}
+              </div>
+              <div className="project-body">
+                <h3>
+                  {p.name} <ArrowUpRight size={18} />
+                </h3>
+                <p>{p.description}</p>
+                <div className="tags">
+                  {p.tech.map((t) => (
+                    <span key={t} className="tag">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </a>
+          ))}
+          <div className="project project-more">
+            <span className="more-title">Earlier builds</span>
+            {profile.earlierWork.map((w) => (
+              <a key={w.link} href={w.link} target="_blank" rel="noreferrer">
+                {w.name} <ArrowUpRight size={14} />
+              </a>
+            ))}
+            <a href={profile.github} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm more-gh">
+              <Github size={16} /> All on GitHub
+            </a>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function Awards() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const rotate = useTransform(scrollYProgress, [0, 0.5, 1], [-14, -3, 5]);
+  const y = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const badgeRotate = useTransform(scrollYProgress, [0, 1], [0, 220]);
+
+  return (
+    <section className="section awards-sec" ref={ref}>
+      <div className="container awards-grid">
+        <div className="awards-visual">
+          <motion.figure className="polaroid" style={{ rotate, y }}>
+            <span className="tape tape-l" aria-hidden="true" />
+            <span className="tape tape-r" aria-hidden="true" />
+            <div className="polaroid-img">
+              <Image
+                src="/images/awards/galloping-horse-award.png"
+                alt="Receiving the SEC Rising Star award at Huawei"
+                fill
+                sizes="(max-width: 900px) 90vw, 460px"
+              />
+            </div>
+            <figcaption>SEC Rising Star night, 2024</figcaption>
+          </motion.figure>
+          <motion.div className="horse-badge" style={{ rotate: badgeRotate }} aria-hidden="true">
+            <SpinBadge text="GALLOPING HORSE AWARD • HUAWEI • 4 TIMES • " center="4×" />
+          </motion.div>
+        </div>
+
+        <div className="awards-list">
+          <Reveal>
+            <h2 className="section-title">
+              Four Galloping Horse Awards
+              <Scribble kind="underline" className="scrib-title" />
+            </h2>
+            <p className="section-lede">Huawei Technologies, 2024 to 2026.</p>
+          </Reveal>
+          <div className="awards">
+            {profile.awards.map((a, i) => (
+              <Reveal key={a.title}>
+                <article className={`award tone-border-${i % 4}`}>
+                  <span className="award-year">{a.year}</span>
+                  <h3>{a.title}</h3>
+                  <p>{a.text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Published() {
+  return (
+    <section className="published" aria-label="Publications">
+      <div className="container">
+        <Reveal>
+          <div className="published-inner">
+            <span className="published-label">
+              Also published
+              <Scribble kind="sparks" className="scrib-pub" />
+            </span>
+            <ul>
+              {profile.publications.map((p) => (
+                <li key={p.doi}>
+                  <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noreferrer">
+                    <span className="pub-venue">{p.venue}</span> <span className="pub-year">{p.year}</span>
+                    <span className="pub-title">{p.title}</span>
+                    <ArrowUpRight size={15} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
   const [formState, setFormState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -189,14 +748,58 @@ export function HomePage() {
   }
 
   return (
+    <section id="contact" className="cta">
+      <div className="container cta-inner">
+        <h2 className="cta-title">
+          Building something with AI?{" "}
+          <span className="cta-mark">
+            Let&apos;s talk <GooglyEyes size={52} className="cta-eyes" />
+          </span>
+        </h2>
+        <p className="cta-sub">Email is fastest. I&apos;m in Dhaka (UTC+6) and usually reply within a day.</p>
+        <div className="hero-ctas">
+          <a href={`mailto:${profile.email}`} className="btn btn-lime btn-wiggle">
+            <Mail size={16} /> {profile.email}
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost btn-ghost-light">
+            <Linkedin size={16} /> LinkedIn
+          </a>
+        </div>
+
+        <form onSubmit={handleSubmit} className="form">
+          <input name="name" placeholder="Your name" required aria-label="Your name" />
+          <input name="email" type="email" placeholder="Your email" required aria-label="Your email" />
+          <textarea name="message" placeholder="What are you building?" rows={4} required aria-label="Message" />
+          <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" />
+          <button type="submit" className="btn btn-lime" disabled={formState === "sending"}>
+            {formState === "sending" ? "Sending…" : "Send message"}
+          </button>
+          <p className="form-status" role="status">
+            {formState === "sent" && "Thanks, your message is on its way."}
+            {formState === "error" && "That didn't go through. Please email me directly."}
+          </p>
+        </form>
+      </div>
+      <div className="peek" aria-hidden="true">
+        <span className="peek-note">yes, I read every one</span>
+        <Image src="/images/ahnaf-face.png" alt="" width={220} height={220} className="peek-face" />
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================ page */
+
+export function HomePage() {
+  return (
     <div className="site">
-      {/* NAV */}
+      <div className="progress" aria-hidden="true" />
       <header className="nav">
         <nav className="nav-inner" aria-label="Main">
           <div className="nav-links">
             <a href="#work">Work</a>
             <a href="#experience">Experience</a>
-            <a href="#research">Research</a>
+            <a href="#projects">Projects</a>
           </div>
           <Link href="/" className="wordmark" aria-label="Ahnaf Samin, home">
             AHNAF<span className="wordmark-script">samin</span>
@@ -216,38 +819,7 @@ export function HomePage() {
       </header>
 
       <main>
-        {/* HERO */}
-        <section className="hero">
-          <p className="eyebrow">
-            {profile.name} · {profile.role}
-          </p>
-          <SelectionBox>
-            <h1 className="hero-title">
-              I build <br />
-              <Typewriter words={profile.typed} />
-            </h1>
-          </SelectionBox>
-          <p className="hero-sub">{profile.summary}</p>
-          <div className="hero-ctas">
-            <a href="#work" className="btn btn-lime">
-              See the work
-            </a>
-            <a href="#contact" className="btn btn-ghost">
-              Get in touch
-            </a>
-          </div>
-          <div className="proof-pill">
-            <span className="avatar">
-              <Image src="/images/ahnaf-profile-v2.jpg" alt="" width={56} height={56} />
-            </span>
-            {profile.proof.map((p, i) => (
-              <span key={p}>
-                {i > 0 && <span className="sep">·</span>}
-                {p}
-              </span>
-            ))}
-          </div>
-        </section>
+        <Hero />
 
         {/* SHOWCASE WINDOW */}
         <section className="showcase-wrap" aria-label="Current project">
@@ -274,283 +846,34 @@ export function HomePage() {
                     ["Train-Me", "builds the learning path", "yellow"],
                     ["Jobify-Me", "matches roles to evidence", "pink"],
                     ["Place-Me", "supports the placement", "lavender"],
-                  ].map(([name, what, tone]) => (
-                    <div key={name} className={`agent tone-${tone}`}>
+                  ].map(([name, what, tone], i) => (
+                    <div key={name} className={`agent tone-${tone}`} style={{ ["--i" as string]: i }}>
                       <strong>{name}</strong>
                       <span>{what}</span>
                     </div>
                   ))}
                 </div>
-                <Scribble kind="circle" className="scrib scrib-window" />
+                <Scribble kind="circle" className="scrib-window" />
                 <span className="hand-note">
                   sole developer,
                   <br />
                   concept → product
                 </span>
-                <Scribble kind="arrow" className="scrib scrib-arrow" />
+                <Scribble kind="arrow" className="scrib-arrow" />
               </div>
             </div>
           </Reveal>
         </section>
 
-        {/* TOOL MARQUEE */}
-        <section className="marquee-wrap" aria-label="Tools I work with">
-          <p className="marquee-caption">The stack I ship with, from model APIs to the database underneath.</p>
-          <div className="marquee">
-            <div className="marquee-track">
-              {[...profile.tools, ...profile.tools].map((t, i) => (
-                <span key={i} className={`marquee-item tone-text-${i % 4}`} aria-hidden={i >= profile.tools.length}>
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CAPABILITIES */}
-        <section id="work" className="section">
-          <div className="container">
-            <Reveal>
-              <h2 className="mega">
-                Agentic AI, retrieval and evaluation,
-                <span className="mega-mark">
-                  {" "}
-                  shipped end to end
-                  <Scribble kind="underline" className="scrib scrib-under" />
-                </span>
-                <Scribble kind="sparks" className="scrib scrib-sparks" />
-              </h2>
-            </Reveal>
-
-            <div className="features">
-              {profile.capabilities.map((c, i) => (
-                <Reveal key={c.title}>
-                  <article className={`feature ${i % 2 ? "feature-flip" : ""}`}>
-                    <div className="feature-text">
-                      <span className={`kicker tone-${c.tone}`}>{c.kicker}</span>
-                      <h3>{c.title}</h3>
-                      <p>{c.text}</p>
-                    </div>
-                    <div className={`feature-card tone-${c.tone}`}>
-                      <CapabilityVisual kind={c.visual} />
-                    </div>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* EXPERIENCE (tabs) */}
-        <section id="experience" className="section section-tight">
-          <div className="container">
-            <Reveal>
-              <h2 className="section-title">Where I&apos;ve done it</h2>
-            </Reveal>
-            <div className="tabs" role="tablist" aria-label="Experience">
-              {profile.experience.map((e) => (
-                <button
-                  key={e.id}
-                  role="tab"
-                  aria-selected={e.id === activeJob}
-                  className={`tab ${e.id === activeJob ? "tab-active" : ""}`}
-                  onClick={() => setActiveJob(e.id)}
-                >
-                  {e.tab}
-                </button>
-              ))}
-            </div>
-            <div className="job" role="tabpanel">
-              <div className="job-head">
-                <div>
-                  <h3>{job.title}</h3>
-                  <p className="job-org">
-                    {job.org} · {job.where}
-                  </p>
-                </div>
-                <span className="job-period">{job.period}</span>
-              </div>
-              <ul className="job-points">
-                {job.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* STATS BAND */}
-        <section className="band" aria-label="Results">
-          <div className="container band-grid">
-            {profile.stats.map((s) => (
-              <Reveal key={s.label}>
-                <div className="stat">
-                  <span className="stat-value">{s.value}</span>
-                  <span className="stat-label">{s.label}</span>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* PROJECTS */}
-        <section id="projects" className="section">
-          <div className="container">
-            <Reveal>
-              <h2 className="section-title">
-                Things I built on my own time
-                <Scribble kind="underline" className="scrib scrib-title" />
-              </h2>
-            </Reveal>
-            <div className="projects">
-              {profile.projects.map((p) => (
-                <Reveal key={p.name}>
-                  <a href={p.link} target="_blank" rel="noreferrer" className="project">
-                    <div className={`project-media tone-${p.tone}`}>
-                      {p.thumbnail ? (
-                        <Image src={p.thumbnail} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" />
-                      ) : (
-                        <svg viewBox="0 0 400 200" className="enf-art" aria-hidden="true">
-                          <path d="M0 110 C 40 80, 60 140, 100 100 S 160 60, 200 105 S 260 150, 300 95 S 360 70, 400 100" />
-                          <rect x="150" y="60" width="110" height="80" rx="6" />
-                        </svg>
-                      )}
-                    </div>
-                    <div className="project-body">
-                      <h3>
-                        {p.name} <ArrowUpRight size={18} />
-                      </h3>
-                      <p>{p.description}</p>
-                      <div className="tags">
-                        {p.tech.map((t) => (
-                          <span key={t} className="tag">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
-            <div className="earlier">
-              <span className="earlier-label">Earlier builds:</span>
-              {profile.earlierWork.map((w) => (
-                <a key={w.link} href={w.link} target="_blank" rel="noreferrer">
-                  {w.name}
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* RESEARCH */}
-        <section id="research" className="section section-cream2">
-          <div className="container">
-            <Reveal>
-              <h2 className="section-title">Peer-reviewed research</h2>
-              <p className="section-lede">
-                Deep learning where a wrong answer is expensive: grid security, medical imaging, and a low-resource
-                language.
-              </p>
-            </Reveal>
-            <div className="pubs">
-              {profile.publications.map((p) => (
-                <Reveal key={p.doi}>
-                  <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noreferrer" className="pub">
-                    <div className="pub-meta">
-                      <span className="pub-venue">{p.venue}</span>
-                      <span>{p.year}</span>
-                    </div>
-                    <h3>{p.title}</h3>
-                    <p>{p.note}</p>
-                    <span className="pub-doi">
-                      doi.org/{p.doi} <ArrowUpRight size={14} />
-                    </span>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
-            <div className="research-links">
-              <a href={profile.scholar} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-                <GraduationCap size={16} /> Google Scholar
-              </a>
-              <a href={profile.orcid} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-                <BookOpen size={16} /> ORCID
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* AWARDS */}
-        <section className="section">
-          <div className="container">
-            <Reveal>
-              <div className="awards-head">
-                <Image
-                  src="/images/awards/galloping-horse-award.png"
-                  alt="Galloping Horse Award trophy"
-                  width={88}
-                  height={88}
-                  className="awards-img"
-                />
-                <div>
-                  <h2 className="section-title">Four Galloping Horse Awards</h2>
-                  <p className="section-lede">Huawei Technologies, 2024 to 2026.</p>
-                </div>
-              </div>
-            </Reveal>
-            <div className="awards">
-              {profile.awards.map((a, i) => (
-                <Reveal key={a.title} delay={i * 0.05}>
-                  <article className={`award tone-border-${i % 4}`}>
-                    <span className="award-year">{a.year}</span>
-                    <h3>{a.title}</h3>
-                    <p>{a.text}</p>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-            <p className="edu">
-              <strong>{profile.education.degree}</strong>, {profile.education.school} · {profile.education.period}
-            </p>
-          </div>
-        </section>
-
-        {/* CONTACT */}
-        <section id="contact" className="cta">
-          <div className="container cta-inner">
-            <Scribble kind="sparks" className="scrib scrib-cta" />
-            <h2 className="cta-title">
-              Let&apos;s talk about <span className="cta-mark">what you&apos;re building</span>
-            </h2>
-            <p className="cta-sub">
-              The fastest way to reach me is email. I&apos;m in Dhaka (UTC+6) and usually reply within a day.
-            </p>
-            <div className="hero-ctas">
-              <a href={`mailto:${profile.email}`} className="btn btn-lime">
-                <Mail size={16} /> {profile.email}
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost btn-ghost-light">
-                <Linkedin size={16} /> LinkedIn
-              </a>
-            </div>
-
-            <form onSubmit={handleSubmit} className="form">
-              <input name="name" placeholder="Your name" required aria-label="Your name" />
-              <input name="email" type="email" placeholder="Your email" required aria-label="Your email" />
-              <textarea name="message" placeholder="What's on your mind?" rows={4} required aria-label="Message" />
-              <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" />
-              <button type="submit" className="btn btn-lime" disabled={formState === "sending"}>
-                {formState === "sending" ? "Sending…" : "Send message"}
-              </button>
-              <p className="form-status" role="status">
-                {formState === "sent" && "Thanks, your message is on its way."}
-                {formState === "error" && "That didn't go through. Please email me directly."}
-              </p>
-            </form>
-          </div>
-        </section>
+        <Toolbox />
+        <Capabilities />
+        <Ribbons />
+        <Experience />
+        <Stats />
+        <Projects />
+        <Awards />
+        <Published />
+        <Contact />
       </main>
 
       <footer className="footer">
@@ -561,7 +884,7 @@ export function HomePage() {
           <div className="footer-links">
             <a href="#work">Work</a>
             <a href="#experience">Experience</a>
-            <a href="#research">Research</a>
+            <a href="#projects">Projects</a>
             <Link href="/blog">Blog</Link>
             <a href={profile.github} target="_blank" rel="noreferrer">
               GitHub
