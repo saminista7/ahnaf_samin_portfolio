@@ -960,3 +960,317 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 1099px) {
   .figure-parallax { transform: none !important; }
 }
+
+/* =====================================================================
+   v4: click-to-explain notes, impact, process, skills, at a glance
+   ===================================================================== */
+
+/* ---------- note triggers ---------- */
+.note-trigger {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.note-plus {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1;
+  background: #fff;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+}
+.note-trigger:hover .note-plus,
+.note-trigger:focus-visible .note-plus { transform: rotate(90deg); background: var(--lime); }
+button.stat { width: 100%; text-align: left; }
+.trust-item { background: none; border: 0; }
+.trust-item:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.badge-btn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.sticker[data-note] { cursor: pointer; }
+
+/* ---------- the note card ---------- */
+.note-card {
+  position: fixed;
+  z-index: 90;
+  padding: 22px 22px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--cream);
+  box-shadow: 0 6px 0 var(--ink), 0 24px 50px #0000002e;
+  outline: none;
+}
+.note-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.3s;
+}
+.note-close:hover { background: var(--cream-2); transform: rotate(90deg); }
+.note-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.note-title {
+  margin: 0 34px 8px 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.note-body { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.note-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------- impact: problem, built, result ---------- */
+.impact .section-lede { margin-bottom: 40px; }
+.cases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.case {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 2px solid var(--ink);
+  border-top-width: 10px;
+  border-radius: var(--radius);
+  background: #fff;
+}
+.tone-top-lime { border-top-color: var(--lime); }
+.tone-top-yellow { border-top-color: var(--yellow); }
+.tone-top-pink { border-top-color: var(--pink); }
+.tone-top-lavender { border-top-color: var(--lavender-deep); }
+.case-where {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.case p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.case p b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.case p.case-result {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 600;
+}
+.case[data-tilt]:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+  box-shadow: 0 10px 0 var(--ink);
+}
+.case::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), #abff5730, transparent 45%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+/* ---------- process: a line that fills as you scroll ---------- */
+.process { background: var(--cream-2); border-block: 2px solid var(--ink); }
+.process-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.process-grid > * { min-width: 0; }
+.process-sticky { position: sticky; top: 110px; }
+.process .mega { font-size: clamp(34px, 4.4vw, 60px); margin-bottom: 24px; }
+.process-steps { position: relative; padding-left: 64px; }
+.process-line {
+  position: absolute;
+  left: 21px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: #0b0b0b1f;
+}
+.process-line span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ink);
+  transform-origin: top;
+}
+.pstep { position: relative; padding: 0 0 clamp(40px, 7vh, 72px); }
+.pstep:last-child { padding-bottom: 0; }
+.pstep-num {
+  position: absolute;
+  left: -64px;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  transition: background 0.4s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pstep.is-on .pstep-num { background: var(--lime); transform: scale(1.08); }
+.pstep h3 {
+  margin: 8px 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.pstep p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.pstep > div {
+  opacity: 0.45;
+  transform: translateX(10px);
+  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pstep.is-on > div { opacity: 1; transform: none; }
+.pstep p.pstep-proof {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--pink);
+  border-radius: 0 10px 10px 0;
+  background: #ffffff8c;
+  font-size: 14px;
+}
+.pstep-proof b {
+  margin-right: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- skills: a scannable list under the physics pills ---------- */
+.skills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 28px;
+  margin-top: 40px;
+}
+.skill-group h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.skill-group p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.skill {
+  padding: 5px 11px;
+  border: 1.5px solid #0b0b0b2e;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  transition: border-color 0.2s, background 0.2s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.skill:hover { border-color: var(--ink); background: var(--lime); transform: translateY(-2px); }
+
+/* ---------- at a glance ---------- */
+.glance { padding: 0 0 clamp(56px, 8vw, 96px); }
+.glance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.glance-item {
+  padding: 20px 22px;
+  border-right: 1.5px solid #0b0b0b1f;
+  border-bottom: 1.5px solid #0b0b0b1f;
+  transition: background 0.25s;
+}
+.glance-item:hover { background: var(--cream); }
+.glance-item dt {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.glance-item dd { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.4; }
+
+@media (max-width: 1000px) {
+  .cases { grid-template-columns: repeat(2, 1fr); }
+  .skills { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .process-grid { grid-template-columns: 1fr; }
+  .process-sticky { position: static; }
+  .glance-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .cases,
+  .skills,
+  .glance-grid { grid-template-columns: 1fr; }
+  .process-steps { padding-left: 56px; }
+  .pstep-num { left: -56px; width: 40px; height: 40px; }
+  .process-line { left: 18px; }
+}

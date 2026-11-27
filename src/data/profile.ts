@@ -16,10 +16,10 @@ export const profile = {
   scholar: "https://scholar.google.com/citations?user=47pPaFUAAAAJ",
   orcid: "https://orcid.org/0009-0004-1047-6632",
 
-  typed: ["agentic AI", "RAG systems", "voice agents", "LLM evals", "forecasts"],
+  typed: ["AI products", "agentic AI", "RAG systems", "voice agents", "LLM evals"],
 
   summary:
-    "I take agentic AI products from idea to working software. I built RAISE-Me on my own, concept to product: four agents across OpenAI, Anthropic and Gemini, with retrieval, real-time voice and evals. Before that, at Huawei, I led an AI energy-optimisation rollout across most of Robi Axiata's national network that cut power use by 7.79%, and won four Galloping Horse Awards in under two years.",
+    "I build AI products that solve real problems, and I take them from zero to product-ready: framing the problem, architecture, the full-stack build, evaluation and deployment. I built RAISE-Me that way, on my own: four agents across OpenAI, Anthropic and Gemini, with retrieval, real-time voice and evals. Before that, at Huawei, I led an AI energy-optimisation rollout across most of Robi Axiata's national network that cut power use by 7.79%, and won four Galloping Horse Awards in under two years.",
 
   trust: [
     "Huawei Technologies",
@@ -131,10 +131,10 @@ export const profile = {
   ],
 
   stats: [
-    { value: "7.79%", label: "power saved by PowerStar 2.0 on Robi Axiata's network" },
-    { value: "4", label: "production agents in RAISE-Me, built solo" },
-    { value: "40%", label: "less time spent on network reporting after I automated it" },
-    { value: "4×", label: "Galloping Horse Awards at Huawei, in under two years" },
+    { value: "7.79%", label: "power saved by PowerStar 2.0 on Robi Axiata's network", note: "power" },
+    { value: "4", label: "AI agents in RAISE-Me, built solo", note: "agents" },
+    { value: "40%", label: "less time spent on network reporting after I automated it", note: "reporting" },
+    { value: "4×", label: "Galloping Horse Awards at Huawei, in under two years", note: "horse" },
   ],
 
   projects: [
@@ -229,6 +229,204 @@ export const profile = {
       year: "2024",
       text: "Analytics automation and a natural-language KPI query system that made network data easy to reach.",
     },
+  ],
+
+
+  /** Short labels on the page open these on click. Facts only, from CV v10 and the master profile. */
+  notes: {
+    power: {
+      kicker: "Huawei · 2025 to 2026",
+      title: "PowerStar 2.0: 7.79% less power",
+      body: "PowerStar 2.0 is Huawei's AI-powered energy optimisation solution for mobile networks. As project lead, I used KPI analytics and predictive modelling to take it from pilot to permanent rollout across most of Robi Axiata's national network. Robi is one of Bangladesh's largest mobile operators. Network power use fell by 7.79%.",
+    },
+    agents: {
+      kicker: "D-Ready · 2026",
+      title: "Four agents, one developer",
+      body: "RAISE-Me runs four AI agents. Evaluate-Me assesses skills by voice and documents, Train-Me builds the learning path, Jobify-Me matches roles to evidence and Place-Me supports the placement. I designed and built all of it as the sole developer, from concept to working product.",
+      link: { href: "https://raiseme.io", label: "raiseme.io" },
+    },
+    llm: {
+      kicker: "RAISE-Me",
+      title: "Three LLM providers, one inference layer",
+      body: "The agents run on OpenAI, Anthropic and Gemini models behind one inference layer I built. Each task goes to the model that suits it, with automatic fallback if a provider fails, streaming responses and schema-validated outputs.",
+    },
+    reporting: {
+      kicker: "Huawei",
+      title: "About 40% less reporting time",
+      body: "Network KPI reporting was manual. I replaced it with Python ETL pipelines that join LTE and GSM data and generate the KPIs and reports automatically. Reporting time dropped by about 40% and manual workload by about half.",
+    },
+    horse: {
+      kicker: "Huawei · 2024 to 2026",
+      title: "Four Galloping Horse Awards",
+      body: "The Galloping Horse Award is an award Huawei gives internally to recognise standout work. I received four in under two years: SEC Rising Star (2024), Best Insight Presentation (2025), PowerStar 2.0 Project Leader (2026) and CX Swap Dashboard (2026).",
+    },
+    spin: {
+      kicker: "What I build",
+      title: "Agents, RAG, voice, evals",
+      body: "Agent systems that plan and call tools, retrieval that cites its sources, real-time voice and avatar interfaces, and evaluation harnesses that measure quality instead of hoping for it.",
+    },
+  },
+
+  /** Notes for the names in the trust strip. */
+  trustNotes: {
+    "Huawei Technologies": {
+      kicker: "Jul 2024 to Apr 2026 · Dhaka",
+      title: "Huawei Technologies",
+      body: "System Engineer (Analytics and AI Automation). Forecasting, anomaly detection, KPI analytics and automation for mobile network operators, plus a natural-language KPI query system for engineers.",
+    },
+    "Robi Axiata": {
+      kicker: "Operator, Bangladesh",
+      title: "Robi Axiata",
+      body: "One of Bangladesh's largest mobile operators. For Robi I led the PowerStar 2.0 rollout (7.79% power saved), built KPI tooling and the CX Swap dashboard for its Dhaka modernisation, and my traffic forecast fed the proposal that won a 2025 purchase order.",
+    },
+    "TashiCell, Bhutan": {
+      kicker: "Operator, Bhutan",
+      title: "TashiCell",
+      body: "A mobile operator in Bhutan. The 50+ module KPI management tool I built at Huawei served TashiCell alongside Robi, covering LTE, GSM, NR and UMTS counters.",
+    },
+    "D-Ready, UK": {
+      kicker: "Apr 2026 to now · remote",
+      title: "D-Ready",
+      body: "Digital Readiness & Intelligent Systems Ltd, a UK-based company. I'm its AI Engineer, working remotely, and the sole developer and technical lead of RAISE-Me.",
+      link: { href: "https://raiseme.io", label: "raiseme.io" },
+    },
+    "Scientific Reports": {
+      kicker: "Nature Portfolio · 2026",
+      title: "Scientific Reports",
+      body: "Hybrid deep learning for smart-grid SCADA intrusion detection, with mutual-information feature selection.",
+      link: { href: "https://doi.org/10.1038/s41598-026-70577-4", label: "Read the paper" },
+    },
+    "Frontiers in Medicine": {
+      kicker: "2026",
+      title: "Frontiers in Medicine",
+      body: "PruDensNet, a parameter-efficient CNN for MRI brain tumour classification, reaching 96.05% test accuracy on a four-class benchmark.",
+      link: { href: "https://doi.org/10.3389/fmed.2026.1743015", label: "Read the paper" },
+    },
+    "IEEE ICCIT": {
+      kicker: "2025",
+      title: "IEEE ICCIT",
+      body: "Emoji-aware Bengali sarcasm and offensive-language detection, introducing AUST-Sarc, a public dataset of 2,649 sentences.",
+      link: { href: "https://doi.org/10.1109/ICCIT68739.2025.11491479", label: "Read the paper" },
+    },
+  } as Record<string, { kicker: string; title: string; body: string; link?: { href: string; label: string } }>,
+
+  /** What each tool pill means in my work. */
+  toolNotes: {
+    OpenAI: "One of the three model providers behind RAISE-Me's inference layer.",
+    "Anthropic Claude": "A model provider in RAISE-Me, and Claude Code is at the core of how I build.",
+    "Google Gemini": "The third model provider in RAISE-Me, routed per task with automatic fallback.",
+    LangGraph: "Agentic framework for building and orchestrating multi-step agents.",
+    LangChain: "Framework for tool calling, retrieval and agent pipelines.",
+    MCP: "Model Context Protocol: a standard way to connect agents to tools and data.",
+    pgvector: "Vector search inside PostgreSQL. RAISE-Me's semantic search and citation-grounded answers run on it.",
+    FastAPI: "Python API backend, used in RAISE-Me and the ASR evaluation system.",
+    "Next.js": "RAISE-Me's front end (and this site).",
+    LiveKit: "Real-time speech and avatar conversations in RAISE-Me.",
+    WebRTC: "The real-time media layer under RAISE-Me's voice and avatar sessions.",
+    PyTorch: "Deep learning: CNNs, RNNs and transformers for forecasting, classification and research.",
+    "Hugging Face": "Transformer models for NLP, such as mBERT for Bangla sarcasm detection.",
+    Docker: "Containers for shipping RAISE-Me to GCP and for reproducible evaluation pipelines.",
+    GCP: "Where RAISE-Me is deployed.",
+    PostgreSQL: "RAISE-Me's database, with Alembic migrations and pgvector.",
+  } as Record<string, string>,
+
+  /** Problem, what I built, result. */
+  cases: [
+    {
+      where: "D-Ready · RAISE-Me",
+      problem: "Skills assessment, training and job matching ran as separate, form-based steps.",
+      built: "A four-agent platform that assesses skills by voice and documents, builds the learning path, matches roles to evidence and supports placement.",
+      result: "Taken from concept to a working product by one developer: me.",
+      tone: "lime",
+    },
+    {
+      where: "Huawei · for Robi Axiata",
+      problem: "Running a national mobile network uses a great deal of energy.",
+      built: "Led the rollout of PowerStar 2.0, Huawei's AI-powered energy optimisation, guided by KPI analytics and predictive modelling.",
+      result: "7.79% power saved across most of Robi Axiata's national network.",
+      tone: "yellow",
+    },
+    {
+      where: "Huawei",
+      problem: "Engineers needed SQL or a report request to answer simple network questions.",
+      built: "A natural-language KPI query system that answers plain-language questions straight from telecom datasets.",
+      result: "No manual SQL or report requests; recognised with the SEC Rising Star award.",
+      tone: "pink",
+    },
+    {
+      where: "Huawei · for Robi Axiata",
+      problem: "The operator needed evidence for where to add sites and cells.",
+      built: "Statistical and ML forecasts of suppressed LTE traffic from six months of daily and a week of hourly KPI data.",
+      result: "Fed the proposal that won a 2025 Robi purchase order for new sites and cell expansions.",
+      tone: "lavender",
+    },
+    {
+      where: "Huawei · Dhaka modernisation",
+      problem: "Swapping Ericsson for Huawei equipment across Dhaka made root-cause analysis slow.",
+      built: "ML forecasting and anomaly detection surfaced in a CX KPI dashboard.",
+      result: "Faster root-cause analysis through the swap, and a Galloping Horse Award.",
+      tone: "lime",
+    },
+    {
+      where: "Huawei",
+      problem: "KPI reporting across LTE and GSM was manual.",
+      built: "Python ETL pipelines that join the datasets and generate KPIs and reports automatically.",
+      result: "About 40% less reporting time and about half the manual workload.",
+      tone: "yellow",
+    },
+  ],
+
+  /** Zero to product-ready, as I did it for RAISE-Me. */
+  process: [
+    {
+      step: "Frame the problem",
+      text: "Turn a fuzzy need into requirements, user flows and what success looks like.",
+      proof: "RAISE-Me started as a concept; I shaped it into four agents with clear jobs.",
+    },
+    {
+      step: "Architect",
+      text: "Design the system: agents and their tools, data model, retrieval, model routing and fallbacks.",
+      proof: "One inference layer over OpenAI, Anthropic and Gemini, with per-task routing.",
+    },
+    {
+      step: "Build the full stack",
+      text: "Front end, APIs, database and real-time media, built and wired together.",
+      proof: "Next.js, FastAPI, Node.js, PostgreSQL with pgvector and Alembic, LiveKit and WebRTC.",
+    },
+    {
+      step: "Evaluate",
+      text: "Measure quality before users do, and keep measuring after every change.",
+      proof: "Rubric-based LLM scoring and regression tests over fixed scenarios.",
+    },
+    {
+      step: "Ship",
+      text: "Containerise, deploy and keep the release path repeatable.",
+      proof: "Docker on GCP, Git, with Claude Code and Cursor in the workflow.",
+    },
+    {
+      step: "Run responsibly",
+      text: "Keep it explainable, fair, auditable and affordable once it is live.",
+      proof: "Explainability, bias monitoring, audit trails and context-window budgeting.",
+    },
+  ],
+
+  /** Scannable skills, from CV v10. */
+  skills: [
+    { group: "Languages", items: ["Python", "TypeScript", "JavaScript", "SQL", "Java", "PHP"] },
+    { group: "Generative AI", items: ["OpenAI, Claude, Gemini APIs", "RAG", "Embeddings", "Hybrid search", "Reranking", "Citation grounding", "Structured outputs", "LLM evaluation", "Context engineering"] },
+    { group: "Agents", items: ["Multi-agent orchestration", "LangGraph", "LangChain", "Tool calling", "MCP", "Guardrails", "Human-in-the-loop"] },
+    { group: "Machine learning", items: ["PyTorch", "TensorFlow", "scikit-learn", "Hugging Face", "Forecasting", "Anomaly detection", "NLP"] },
+    { group: "Engineering", items: ["Next.js", "React", "FastAPI", "Node.js", "REST APIs", "LiveKit", "WebRTC", "PostgreSQL", "pgvector", "Alembic", "Docker", "GCP", "Git"] },
+    { group: "Data", items: ["pandas", "numpy", "ETL pipelines", "Power BI", "Tableau", "Advanced Excel"] },
+  ],
+
+  glance: [
+    { k: "Role", v: "AI Engineer, full stack" },
+    { k: "Experience", v: "2+ years in industry, since 2024" },
+    { k: "Works", v: "Remote with UK teams since 2024 · Dhaka, UTC+6" },
+    { k: "Education", v: "B.Sc. Computer Science and Engineering, AUST (2020 to 2024)" },
+    { k: "Languages", v: "English (fluent), Bangla (native)" },
+    { k: "Research", v: "3 peer-reviewed papers, incl. Scientific Reports" },
   ],
 
   education: {
