@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { Reveal } from "@/components/reveal";
 import { PhysicsStage, type StageItem } from "@/components/physics-stage";
-import { GooglyEyes } from "@/components/googly-eyes";
 
 /* ============================================================ small pieces */
 
@@ -226,6 +225,25 @@ function CapabilityVisual({ kind }: { kind: string }) {
   );
 }
 
+/** Turns every "RAISE-Me" in a sentence into a link to the product. */
+function WithRaise({ text }: { text: string }) {
+  const parts = text.split("RAISE-Me");
+  return (
+    <span>
+      {parts.map((part, i) => (
+        <span key={i}>
+          {part}
+          {i < parts.length - 1 && (
+            <a href={profile.raiseme} target="_blank" rel="noreferrer" className="inline-link">
+              RAISE-Me
+            </a>
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /* ============================================================ sections */
 
 function Hero() {
@@ -234,28 +252,12 @@ function Hero() {
 
   const stickers: StageItem[] = [
     {
-      id: "face",
-      w: 150,
-      h: 150,
-      shape: "circle",
-      className: "st-face",
-      node: <Image src="/images/ahnaf-face.png" alt="" width={150} height={150} draggable={false} />,
-    },
-    {
-      id: "eyes",
-      w: 128,
-      h: 128,
-      shape: "circle",
-      className: "st-yellow",
-      node: <GooglyEyes size={46} />,
-    },
-    {
       id: "spin",
       w: 140,
       h: 140,
       shape: "circle",
       className: "st-lavender",
-      node: <SpinBadge text="AI ENGINEER • BUILDER • SHIPPER • " center="✦" />,
+      node: <SpinBadge text="AGENTS • RAG • VOICE • EVALS • " center="✦" />,
     },
     { id: "power", w: 210, h: 70, shape: "pill", className: "st-lime", node: <b>7.79% power saved</b> },
     { id: "agents", w: 220, h: 70, shape: "pill", className: "st-pink", node: <b>4 agents · 1 developer</b> },
@@ -272,8 +274,7 @@ function Hero() {
         </span>
       ),
     },
-    { id: "where", w: 180, h: 56, shape: "pill", className: "st-white", node: <b>Dhaka · UTC+6</b>, desktopOnly: true },
-    { id: "cc", w: 190, h: 56, shape: "pill", className: "st-ink", node: <b>ships with Claude Code</b>, desktopOnly: true },
+    { id: "llm", w: 200, h: 60, shape: "pill", className: "st-white", node: <b>3 LLM providers</b>, desktopOnly: true },
   ];
 
   return (
@@ -291,7 +292,7 @@ function Hero() {
           </SelectionBox>
         </div>
         <p className="hero-sub rise" style={{ ["--d" as string]: "260ms" }}>
-          {profile.summary}
+          <WithRaise text={profile.summary} />
         </p>
         <div className="hero-ctas rise" style={{ ["--d" as string]: "380ms" }}>
           <a href="#work" className="btn btn-lime">
@@ -305,24 +306,21 @@ function Hero() {
 
       <div className="hero-figure" ref={figureRef}>
         <Image
-          src="/images/ahnaf-standing.png"
+          src="/images/ahnaf-portrait.png"
           alt="Ahnaf Samin"
-          width={461}
-          height={900}
+          width={640}
+          height={736}
           priority
           className="figure-img"
-          sizes="(max-width: 720px) 60vw, 320px"
+          sizes="(max-width: 720px) 70vw, 400px"
         />
-        <span className="figure-note">
-          that&apos;s me,
-          <br />
-          probably thinking about evals
-        </span>
-        <Scribble kind="arrow" className="figure-arrow" />
+        <a href={profile.raiseme} target="_blank" rel="noreferrer" className="figure-tag">
+          <span className="dot" /> Building RAISE-Me <ArrowUpRight size={14} />
+        </a>
       </div>
 
       <PhysicsStage items={stickers} obstacles={[contentRef, figureRef]} spawn="sides" start="load" className="hero-stage" />
-      <p className="stage-hint">psst, you can throw these around</p>
+      <p className="stage-hint">drag them around</p>
     </section>
   );
 }
@@ -526,7 +524,7 @@ function Experience() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.05 * i + 0.1 }}
                   >
-                    {p}
+                    <WithRaise text={p} />
                   </motion.li>
                 ))}
               </ul>
@@ -752,13 +750,11 @@ function Contact() {
       <div className="container cta-inner">
         <h2 className="cta-title">
           Building something with AI?{" "}
-          <span className="cta-mark">
-            Let&apos;s talk <GooglyEyes size={52} className="cta-eyes" />
-          </span>
+          <span className="cta-mark">Let&apos;s talk.</span>
         </h2>
         <p className="cta-sub">Email is fastest. I&apos;m in Dhaka (UTC+6) and usually reply within a day.</p>
         <div className="hero-ctas">
-          <a href={`mailto:${profile.email}`} className="btn btn-lime btn-wiggle">
+          <a href={`mailto:${profile.email}`} className="btn btn-lime">
             <Mail size={16} /> {profile.email}
           </a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost btn-ghost-light">
@@ -779,10 +775,6 @@ function Contact() {
             {formState === "error" && "That didn't go through. Please email me directly."}
           </p>
         </form>
-      </div>
-      <div className="peek" aria-hidden="true">
-        <span className="peek-note">yes, I read every one</span>
-        <Image src="/images/ahnaf-face.png" alt="" width={220} height={220} className="peek-face" />
       </div>
     </section>
   );
@@ -831,13 +823,17 @@ export function HomePage() {
                   <i />
                   <i />
                 </span>
-                <span className="url">raise-me · agent console</span>
+                <a className="url" href={profile.raiseme} target="_blank" rel="noreferrer">
+                  raiseme.io
+                </a>
               </div>
               <div className="window-body">
                 <div className="window-head">
                   <span>RAISE-Me</span>
                   <span>Skills · Training · Employment</span>
-                  <span>2026</span>
+                  <a href={profile.raiseme} target="_blank" rel="noreferrer" className="window-visit">
+                    Visit raiseme.io <ArrowUpRight size={14} />
+                  </a>
                 </div>
                 <h2 className="window-big">FOUR AGENTS</h2>
                 <div className="agents">

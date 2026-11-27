@@ -12,6 +12,7 @@ export const profile = {
   email: "ahnaf.samin7@gmail.com",
   github: "https://github.com/saminista7",
   linkedin: "https://www.linkedin.com/in/ahnafsaminbd7/",
+  raiseme: "https://raiseme.io",
   scholar: "https://scholar.google.com/citations?user=47pPaFUAAAAJ",
   orcid: "https://orcid.org/0009-0004-1047-6632",
 
