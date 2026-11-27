@@ -1,24 +1,15 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 
 type RevealProps = PropsWithChildren<{
   delay?: number;
-  y?: number;
   className?: string;
 }>;
 
-export function Reveal({ children, delay = 0, y = 24, className }: RevealProps) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y, scale: 0.985 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
-    >
-      {children}
-    </motion.div>
-  );
+/**
+ * Scroll reveal as progressive enhancement: CSS scroll-driven animation where the
+ * browser supports it, plain visible content everywhere else (old browsers, crawlers,
+ * link previews, JS failures). Content is never hidden waiting for JavaScript.
+ */
+export function Reveal({ children, className }: RevealProps) {
+  return <div className={className ? `reveal ${className}` : "reveal"}>{children}</div>;
 }
