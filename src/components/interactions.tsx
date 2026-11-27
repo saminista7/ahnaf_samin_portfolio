@@ -96,19 +96,30 @@ export function Interactions() {
       tilt = null;
     };
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      tx = e.clientX;
-      ty = e.clientY;
-      const t = e.target as HTMLElement;
-
-      // cursor state
+    const updateCursor = (t: HTMLElement | null) => {
+      if (!t) return;
       const labelled = t.closest<HTMLElement>("[data-cursor]");
       const interactive = t.closest("a, button, [role=tab], input, textarea, .sticker");
       ring.classList.toggle("is-label", !!labelled);
       ring.classList.toggle("is-link", !labelled && !!interactive);
       ring.classList.toggle("is-text", !!t.closest("input, textarea"));
       if (labelled) label.textContent = labelled.dataset.cursor!;
+    };
+    let scrollRaf = 0;
+    const onScrollCursor = () => {
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = requestAnimationFrame(() => updateCursor(document.elementFromPoint(tx, ty) as HTMLElement | null));
+    };
+    window.addEventListener("scroll", onScrollCursor, { passive: true });
+    cleanups.push(() => window.removeEventListener("scroll", onScrollCursor));
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX;
+      ty = e.clientY;
+      const t = e.target as HTMLElement;
+
+      updateCursor(t);
 
       // magnet
       const m = t.closest<HTMLElement>(".btn, .nav-icon, .figure-tag, .caps-tab");

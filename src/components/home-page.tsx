@@ -10,6 +10,7 @@ import { profile } from "@/data/profile";
 import { Reveal } from "@/components/reveal";
 import { PhysicsStage, type StageItem } from "@/components/physics-stage";
 import { Interactions, smoothScrollTo } from "@/components/interactions";
+import { NoteButton, NoteProvider, useNote } from "@/components/note";
 
 /* ============================================================ small pieces */
 
@@ -269,6 +270,7 @@ function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -140]);
   const contentFade = useTransform(scrollYProgress, [0, 0.8], [1, 0.15]);
   const figureY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const openNote = useNote();
 
   const stickers: StageItem[] = [
     {
@@ -301,7 +303,7 @@ function Hero() {
     <section className="hero" ref={heroRef}>
       <motion.div className="hero-content" ref={contentRef} style={{ y: contentY, opacity: contentFade }}>
         <p className="eyebrow rise" style={{ ["--d" as string]: "0ms" }}>
-          {profile.name} · {profile.role} · {profile.location}
+          {profile.name} · {profile.role} · zero to product-ready
         </p>
         <div className="rise" style={{ ["--d" as string]: "120ms" }}>
           <SelectionBox>
@@ -315,7 +317,7 @@ function Hero() {
           <WithRaise text={profile.summary} />
         </p>
         <div className="hero-ctas rise" style={{ ["--d" as string]: "380ms" }}>
-          <a href="#work" className="btn btn-lime">
+          <a href="#impact" className="btn btn-lime">
             See the work
           </a>
           <a href="#contact" className="btn btn-ghost">
@@ -343,8 +345,18 @@ function Hero() {
         </a>
       </div>
 
-      <PhysicsStage items={stickers} obstacles={[contentRef, figureRef]} spawn="sides" start="load" className="hero-stage" />
-      <p className="stage-hint">drag them around</p>
+      <PhysicsStage
+        items={stickers}
+        obstacles={[contentRef, figureRef]}
+        spawn="sides"
+        start="load"
+        className="hero-stage"
+        onItemClick={(id, x, y) => {
+          const n = profile.notes[id as keyof typeof profile.notes];
+          if (n) openNote(n, x, y);
+        }}
+      />
+      <p className="stage-hint">drag them, or click one to read more</p>
     </section>
   );
 }
@@ -353,13 +365,20 @@ function Trust() {
   const names = profile.trust;
   return (
     <section className="trust" aria-label="Organisations and journals">
-      <p className="trust-label">Shipped for operators and teams at, and published in</p>
+      <p className="trust-label">Shipped for operators and teams at, and published in · click a name</p>
       <div className="trust-marquee">
         <div className="trust-track">
           {[...names, ...names].map((n, i) => (
-            <span key={i} className="trust-item" aria-hidden={i >= names.length}>
+            <NoteButton
+              key={i}
+              note={profile.trustNotes[n]}
+              className="trust-item"
+              plus={false}
+              aria-hidden={i >= names.length ? true : undefined}
+              tabIndex={i >= names.length ? -1 : undefined}
+            >
               {n}
-            </span>
+            </NoteButton>
           ))}
         </div>
       </div>
@@ -421,7 +440,106 @@ function Showcase() {
   );
 }
 
+function Impact() {
+  return (
+    <section id="impact" className="section impact">
+      <div className="container">
+        <h2 className="section-title">
+          <Words text="Problems I've turned into products" />
+          <Scribble kind="underline" className="scrib-title" />
+        </h2>
+        <p className="section-lede">Real problems, what I built, and what changed. Every result here shipped.</p>
+        <div className="cases">
+          {profile.cases.map((c, i) => (
+            <Reveal key={c.problem}>
+              <article className={`case tone-top-${c.tone}`} data-tilt="5" style={{ ["--i" as string]: i }}>
+                <span className="case-where">{c.where}</span>
+                <p className="case-problem">
+                  <b>Problem</b>
+                  {c.problem}
+                </p>
+                <p className="case-built">
+                  <b>Built</b>
+                  {c.built}
+                </p>
+                <p className="case-result">
+                  <b>Result</b>
+                  {c.result}
+                </p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Process() {
+  const ref = useRef<HTMLDivElement>(null);
+  const steps = profile.process;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 65%", "end 55%"] });
+  const fill = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const [reached, setReached] = useState(-1);
+  useMotionValueEvent(scrollYProgress, "change", (v) => setReached(Math.floor(v * steps.length - 0.15)));
+  return (
+    <section id="process" className="section process">
+      <div className="container process-grid">
+        <div className="process-sticky">
+          <h2 className="mega">
+            <Words text="Zero to product-ready" /> <span className="mega-mark">is the job</span>
+          </h2>
+          <p className="section-lede">
+            The full software lifecycle, end to end, with AI at the centre. This is how{" "}
+            <a href={profile.raiseme} target="_blank" rel="noreferrer" className="inline-link">
+              RAISE-Me
+            </a>{" "}
+            went from a concept to a working product, with me as its only developer.
+          </p>
+        </div>
+        <div className="process-steps" ref={ref}>
+          <div className="process-line" aria-hidden="true">
+            <motion.span style={{ scaleY: fill }} />
+          </div>
+          {steps.map((st, i) => (
+            <div key={st.step} className={`pstep ${i <= reached ? "is-on" : ""}`}>
+              <span className="pstep-num">0{i + 1}</span>
+              <div>
+                <h3>{st.step}</h3>
+                <p>{st.text}</p>
+                <p className="pstep-proof">
+                  <b>In RAISE-Me</b> {st.proof}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Glance() {
+  return (
+    <section className="glance" aria-label="At a glance">
+      <div className="container">
+        <Reveal>
+          <dl className="glance-grid">
+            {profile.glance.map((g) => (
+              <div key={g.k} className="glance-item">
+                <dt>{g.k}</dt>
+                <dd>{g.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function Toolbox() {
+  const openNote = useNote();
   const tones = ["st-lime", "st-yellow", "st-pink", "st-lavender", "st-white", "st-ink"];
   const items: StageItem[] = profile.tools.map((t, i) => ({
     id: `tool-${i}`,
@@ -440,10 +558,32 @@ function Toolbox() {
             <Words text="The stack I ship with" />
             <Scribble kind="underline" className="scrib-title" />
           </h2>
-          <p className="section-lede">From model APIs down to the database.</p>
+          <p className="section-lede">From model APIs down to the database. Drag them, or click one to see where I use it.</p>
         </Reveal>
       </div>
-      <PhysicsStage items={items} start="inview" className="toolbox-stage" />
+      <PhysicsStage
+        items={items}
+        start="inview"
+        className="toolbox-stage"
+        onItemClick={(id, x, y) => {
+          const t = profile.tools[Number(id.replace("tool-", ""))];
+          if (t) openNote({ kicker: "In my stack", title: t, body: profile.toolNotes[t] ?? "" }, x, y);
+        }}
+      />
+      <div className="container skills">
+        {profile.skills.map((g) => (
+          <div key={g.group} className="skill-group">
+            <h3>{g.group}</h3>
+            <p>
+              {g.items.map((it) => (
+                <span key={it} className="skill">
+                  {it}
+                </span>
+              ))}
+            </p>
+          </div>
+        ))}
+      </div>
       <ul className="sr-only">
         {profile.tools.map((t) => (
           <li key={t}>{t}</li>
@@ -646,12 +786,16 @@ function Stats() {
       <div className="container band-grid">
         {profile.stats.map((s, i) => (
           <Reveal key={s.label}>
-            <div className={`stat stat-${i}`} data-tilt="10">
+            <NoteButton
+              note={profile.notes[s.note as keyof typeof profile.notes]}
+              className={`stat stat-${i}`}
+              data-tilt="10"
+            >
               <span className="stat-value">
                 <CountUp value={s.value} />
               </span>
               <span className="stat-label">{s.label}</span>
-            </div>
+            </NoteButton>
           </Reveal>
         ))}
       </div>
@@ -770,8 +914,10 @@ function Awards() {
             </div>
             <figcaption>SEC Rising Star night, 2024</figcaption>
           </motion.figure>
-          <motion.div className="horse-badge" style={{ rotate: badgeRotate }} aria-hidden="true">
-            <SpinBadge text="GALLOPING HORSE AWARD • HUAWEI • 4 TIMES • " center="4×" />
+          <motion.div className="horse-badge" style={{ rotate: badgeRotate }}>
+            <NoteButton note={profile.notes.horse} className="badge-btn" plus={false} aria-label="About the Galloping Horse Award">
+              <SpinBadge text="GALLOPING HORSE AWARD • HUAWEI • 4 TIMES • " center="4×" />
+            </NoteButton>
           </motion.div>
         </div>
 
@@ -895,13 +1041,15 @@ export function HomePage() {
     setNavHidden(v > prev && v > 240);
   });
   return (
+    <NoteProvider>
     <div className="site">
       <Interactions />
       <div className="progress" aria-hidden="true" />
       <header className={`nav ${navHidden ? "nav-hidden" : ""}`}>
         <nav className="nav-inner" aria-label="Main">
           <div className="nav-links">
-            <a href="#work">Work</a>
+            <a href="#impact">Impact</a>
+            <a href="#process">Process</a>
             <a href="#experience">Experience</a>
             <a href="#projects">Projects</a>
           </div>
@@ -927,11 +1075,14 @@ export function HomePage() {
 
         <Trust />
         <Showcase />
+        <Process />
+        <Impact />
 
         <Toolbox />
         <Capabilities />
         <Ribbons />
         <Experience />
+        <Glance />
         <Stats />
         <Projects />
         <Awards />
@@ -945,7 +1096,8 @@ export function HomePage() {
             AHNAF<span className="wordmark-script">samin</span>
           </Link>
           <div className="footer-links">
-            <a href="#work">Work</a>
+            <a href="#impact">Impact</a>
+            <a href="#process">Process</a>
             <a href="#experience">Experience</a>
             <a href="#projects">Projects</a>
             <Link href="/blog">Blog</Link>
@@ -957,5 +1109,6 @@ export function HomePage() {
         </div>
       </footer>
     </div>
+    </NoteProvider>
   );
 }

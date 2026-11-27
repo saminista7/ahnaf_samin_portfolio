@@ -24,6 +24,8 @@ type Props = {
   /** Where items spawn horizontally. "sides" keeps them out of a centred column. */
   spawn?: "sides" | "anywhere";
   className?: string;
+  /** Called on a tap or click (not a drag), with viewport coordinates. */
+  onItemClick?: (id: string, x: number, y: number) => void;
 };
 
 /**
@@ -32,7 +34,9 @@ type Props = {
  * pointer events, so links and buttons underneath keep working. Touch devices
  * get a flick on tap instead of drag, so the page still scrolls normally.
  */
-export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "anywhere", className }: Props) {
+export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "anywhere", className, onItemClick }: Props) {
+  const clickRef = useRef(onItemClick);
+  clickRef.current = onItemClick;
   const stageRef = useRef<HTMLDivElement>(null);
   const elRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [mode, setMode] = useState<"pending" | "live" | "static">("pending");
@@ -151,6 +155,7 @@ export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "a
 
       // Dragging (mouse / pen) and flicking (touch).
       let drag: { c: Matter.Constraint; id: number } | null = null;
+      let press: { id: string; x: number; y: number; t: number } | null = null;
       const toStage = (e: PointerEvent) => {
         const r = stage!.getBoundingClientRect();
         return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -161,11 +166,8 @@ export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "a
         const b = bodies.get(target.dataset.sticker!);
         if (!b) return;
         const p = toStage(e);
-        if (e.pointerType === "touch") {
-          Body.setVelocity(b, { x: (Math.random() - 0.5) * 14, y: -16 });
-          Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.4);
-          return;
-        }
+        press = { id: target.dataset.sticker!, x: e.clientX, y: e.clientY, t: performance.now() };
+        if (e.pointerType === "touch") return; // a tap is handled on pointerup; a scroll cancels it
         e.preventDefault();
         const local = Matter.Vector.rotate(
           { x: p.x - b.position.x, y: p.y - b.position.y },
@@ -204,6 +206,19 @@ export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "a
         lastPtr = { x: p.x, y: p.y, t: now };
       };
       const onUp = (e: PointerEvent) => {
+        if (press && e.type === "pointerup") {
+          const still = Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8;
+          const quick = performance.now() - press.t < 400;
+          if (still && quick) {
+            const b = bodies.get(press.id);
+            if (b && e.pointerType === "touch") {
+              Body.setVelocity(b, { x: (Math.random() - 0.5) * 10, y: -12 });
+              Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.3);
+            }
+            clickRef.current?.(press.id, e.clientX, e.clientY);
+          }
+        }
+        press = null;
         if (!drag || e.pointerId !== drag.id) return;
         Composite.remove(engine.world, drag.c);
         drag = null;
@@ -283,7 +298,8 @@ export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "a
             elRefs.current[it.id] = n;
           }}
           data-sticker={it.id}
-          data-cursor="drag"
+          data-cursor="drag · click"
+          data-note
           className={`sticker sticker-${it.shape} ${it.desktopOnly ? "sticker-desktop" : ""} ${it.className ?? ""}`}
           style={{ width: it.w, height: it.h }}
         >
