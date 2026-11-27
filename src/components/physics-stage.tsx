@@ -177,9 +177,31 @@ export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "a
         target.setPointerCapture(e.pointerId);
         target.classList.add("is-dragging");
       };
+      // Hover: a mouse sweeping through a sticker knocks it in the direction of travel.
+      let lastPtr: { x: number; y: number; t: number } | null = null;
       const onMove = (e: PointerEvent) => {
-        if (!drag || e.pointerId !== drag.id) return;
-        drag.c.pointA = toStage(e);
+        if (drag && e.pointerId === drag.id) {
+          drag.c.pointA = toStage(e);
+          return;
+        }
+        if (e.pointerType !== "mouse") return;
+        const p = toStage(e);
+        const now = performance.now();
+        if (lastPtr && now - lastPtr.t < 80 && p.y > -20 && p.y < H + 20) {
+          const dt = Math.max(8, now - lastPtr.t);
+          const vx = ((p.x - lastPtr.x) / dt) * 16;
+          const vy = ((p.y - lastPtr.y) / dt) * 16;
+          const speed = Math.hypot(vx, vy);
+          if (speed > 2) {
+            for (const b of bodies.values()) {
+              if (!Matter.Query.point([b], p).length) continue;
+              const k = Math.min(1, 14 / speed) * 0.45;
+              Body.setVelocity(b, { x: b.velocity.x + vx * k, y: b.velocity.y + vy * k - 2.5 });
+              Body.setAngularVelocity(b, b.angularVelocity + (vx > 0 ? 0.04 : -0.04));
+            }
+          }
+        }
+        lastPtr = { x: p.x, y: p.y, t: now };
       };
       const onUp = (e: PointerEvent) => {
         if (!drag || e.pointerId !== drag.id) return;
@@ -261,6 +283,7 @@ export function PhysicsStage({ items, obstacles = [], start = "load", spawn = "a
             elRefs.current[it.id] = n;
           }}
           data-sticker={it.id}
+          data-cursor="drag"
           className={`sticker sticker-${it.shape} ${it.desktopOnly ? "sticker-desktop" : ""} ${it.className ?? ""}`}
           style={{ width: it.w, height: it.h }}
         >
