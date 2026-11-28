@@ -431,7 +431,7 @@ export const profile = {
   ],
 
   /** Quotes are verbatim from signed recommendation letters (Nov 2026), trimmed only with […].
-   *  Sifat's was written for his approval. */
+   *  Sifat Sikder's are his own words (grammar tidied) plus a paragraph he approved, 28 Nov 2026. */
   testimonials: [
     {
       quote:
@@ -446,13 +446,13 @@ export const profile = {
     },
     {
       quote:
-        "Ahnaf took RAISE-Me from an idea on a whiteboard to a working product on his own. He thinks about the problem before the code, ships fast without cutting corners, and keeps quality measurable.",
+        "A competent worker who takes responsibility. If I hand some of my worries to Ahnaf, I never have to worry about them again.",
       more:
-        "“Ahnaf took RAISE-Me from an idea on a whiteboard to a working product on his own: four AI agents, voice and avatar conversations, retrieval and evaluation, and the full stack underneath. He thinks about the problem before the code, ships fast without cutting corners, and keeps quality measurable. Working with him felt like working with a small team.”",
-      name: "Sifat",
+        "“A competent worker who takes responsibility. If I hand some of my worries to Ahnaf, I never have to worry about them again. Ahnaf took RAISE-Me from an idea on a whiteboard to a working product on his own: four AI agents, voice and avatar conversations, retrieval and evaluation, and the full stack underneath. He thinks about the problem before the code, ships fast without cutting corners, and keeps quality measurable. Working with him felt like working with a small team.”",
+      name: "Sifat Sikder",
       role: "CTO, D-Ready (Digital Readiness & Intelligent Systems Ltd)",
       relation: "Works with him on RAISE-Me",
-      initials: "S",
+      initials: "SS",
       tone: "pink",
     },
     {
