@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -320,8 +320,8 @@ function Hero() {
           <a href="#impact" className="btn btn-lime">
             See the work
           </a>
-          <a href="#contact" className="btn btn-ghost">
-            Get in touch
+          <a href={profile.cv} download className="btn btn-ghost">
+            <Download size={16} /> Download CV
           </a>
         </div>
       </motion.div>
@@ -533,6 +533,54 @@ function Glance() {
             ))}
           </dl>
         </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Testimonial({ t, i }: { t: (typeof profile.testimonials)[number]; i: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const speed = [60, -40, 90, -20][i % 4];
+  const y = useTransform(scrollYProgress, [0, 1], [speed, -speed]);
+  return (
+    <motion.div ref={ref} className={`quote-wrap quote-${i}`} style={{ y }}>
+      <figure className={`quote tone-q-${t.tone}`} data-tilt="5">
+        <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
+        <figcaption>
+          <span className={`quote-avatar tone-${t.tone}`} aria-hidden="true">
+            {t.initials}
+          </span>
+          <span className="quote-who">
+            <b>{t.name}</b>
+            <span>{t.role}</span>
+          </span>
+        </figcaption>
+        <NoteButton
+          note={{ kicker: t.relation, title: t.name, body: t.more }}
+          className="quote-more"
+          plus={false}
+        >
+          Read more +
+        </NoteButton>
+      </figure>
+    </motion.div>
+  );
+}
+
+function Testimonials() {
+  return (
+    <section id="kind-words" className="section testimonials">
+      <div className="container">
+        <h2 className="section-title testimonials-title">
+          <Words text="What people I've worked with say" />
+          <Scribble kind="underline" className="scrib-title" />
+        </h2>
+        <div className="quotes">
+          {profile.testimonials.map((t, i) => (
+            <Testimonial key={t.name} t={t} i={i} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -895,7 +943,7 @@ function Awards() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const rotate = useTransform(scrollYProgress, [0, 0.5, 1], [-14, -3, 5]);
   const y = useTransform(scrollYProgress, [0, 1], [80, -80]);
-  const badgeRotate = useTransform(scrollYProgress, [0, 1], [0, 220]);
+  const badgeRotate = useTransform(scrollYProgress, [0.05, 0.42], [180, 0]);
 
   return (
     <section className="section awards-sec" ref={ref}>
@@ -1010,6 +1058,9 @@ function Contact() {
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost btn-ghost-light">
             <Linkedin size={16} /> LinkedIn
           </a>
+          <a href={profile.cv} download className="btn btn-ghost btn-ghost-light">
+            <Download size={16} /> CV (PDF)
+          </a>
         </div>
 
         <form onSubmit={handleSubmit} className="form">
@@ -1057,6 +1108,9 @@ export function HomePage() {
             AHNAF<span className="wordmark-script">samin</span>
           </Link>
           <div className="nav-actions">
+            <a href={profile.cv} download className="nav-cv">
+              <Download size={15} /> CV
+            </a>
             <a href={profile.github} target="_blank" rel="noreferrer" className="nav-icon" aria-label="GitHub">
               <Github size={18} />
             </a>
@@ -1086,6 +1140,7 @@ export function HomePage() {
         <Stats />
         <Projects />
         <Awards />
+        <Testimonials />
         <Published />
         <Contact />
       </main>

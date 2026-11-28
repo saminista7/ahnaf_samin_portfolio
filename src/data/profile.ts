@@ -10,6 +10,7 @@ export const profile = {
   role: "AI Engineer",
   location: "Dhaka, Bangladesh",
   email: "ahnaf.samin7@gmail.com",
+  cv: "/Ahnaf_Samin_CV.pdf",
   github: "https://github.com/saminista7",
   linkedin: "https://www.linkedin.com/in/ahnafsaminbd7/",
   raiseme: "https://raiseme.io",
@@ -113,7 +114,7 @@ export const profile = {
         "Forecast suppressed LTE traffic with statistical and ML models (WinsCloud); the forecast fed the proposal that won a 2025 Robi purchase order for new sites and cell expansions.",
         "Built a 50+ module KPI management tool for Robi Axiata and TashiCell (Bhutan) across LTE, GSM, NR and UMTS counters, automating ingestion and reporting.",
         "ML models for KPI forecasting and anomaly detection, surfaced in a CX KPI dashboard that sped up root-cause analysis during the Ericsson-to-Huawei swap in Dhaka.",
-        "Python ETL pipelines joining LTE and GSM datasets, cutting reporting time by about 40% and manual workload by about half.",
+        "Python ETL pipelines joining LTE and GSM datasets, cutting reporting time by about 70% and manual workload by about half.",
       ],
     },
     {
@@ -133,7 +134,7 @@ export const profile = {
   stats: [
     { value: "7.79%", label: "power saved by PowerStar 2.0 on Robi Axiata's network", note: "power" },
     { value: "4", label: "AI agents in RAISE-Me, built solo", note: "agents" },
-    { value: "40%", label: "less time spent on network reporting after I automated it", note: "reporting" },
+    { value: "70%", label: "less time spent on network reporting after I automated it", note: "reporting" },
     { value: "4×", label: "Galloping Horse Awards at Huawei, in under two years", note: "horse" },
   ],
 
@@ -252,8 +253,8 @@ export const profile = {
     },
     reporting: {
       kicker: "Huawei",
-      title: "About 40% less reporting time",
-      body: "Network KPI reporting was manual. I replaced it with Python ETL pipelines that join LTE and GSM data and generate the KPIs and reports automatically. Reporting time dropped by about 40% and manual workload by about half.",
+      title: "About 70% less reporting time",
+      body: "Network KPI reporting was manual. I replaced it with Python ETL pipelines that join LTE and GSM data and generate the KPIs and reports automatically. Reporting time dropped by about 70% and manual workload by about half.",
     },
     horse: {
       kicker: "Huawei · 2024 to 2026",
@@ -371,7 +372,7 @@ export const profile = {
       where: "Huawei",
       problem: "KPI reporting across LTE and GSM was manual.",
       built: "Python ETL pipelines that join the datasets and generate KPIs and reports automatically.",
-      result: "About 40% less reporting time and about half the manual workload.",
+      result: "About 70% less reporting time and about half the manual workload.",
       tone: "yellow",
     },
   ],
@@ -427,6 +428,54 @@ export const profile = {
     { k: "Education", v: "B.Sc. Computer Science and Engineering, AUST (2020 to 2024)" },
     { k: "Languages", v: "English (fluent), Bangla (native)" },
     { k: "Research", v: "3 peer-reviewed papers, incl. Scientific Reports" },
+  ],
+
+  /** Quotes are verbatim from signed recommendation letters (Nov 2026), trimmed only with […].
+   *  Sifat's was written for his approval. */
+  testimonials: [
+    {
+      quote:
+        "He is reliable. Late tasks were usually done before I had to ask, and he picks up new tools fast.",
+      more:
+        "“I made him the person in charge of PowerStar 2.0, an energy-saving project across most of Robi Axiata's network. He took it from a year-long trial to a permanent rollout […] He is reliable. Late tasks were usually done before I had to ask, and he picks up new tools fast. When he first told me he wanted to leave […], I asked him to stay, because he was not easy to replace.”",
+      name: "Chando Shagar",
+      role: "Director, South Asia Service Experience Consulting & System Integration, Huawei Technologies (Bangladesh)",
+      relation: "His direct manager at Huawei",
+      initials: "CS",
+      tone: "lime",
+    },
+    {
+      quote:
+        "Ahnaf took RAISE-Me from an idea on a whiteboard to a working product on his own. He thinks about the problem before the code, ships fast without cutting corners, and keeps quality measurable.",
+      more:
+        "“Ahnaf took RAISE-Me from an idea on a whiteboard to a working product on his own: four AI agents, voice and avatar conversations, retrieval and evaluation, and the full stack underneath. He thinks about the problem before the code, ships fast without cutting corners, and keeps quality measurable. Working with him felt like working with a small team.”",
+      name: "Sifat",
+      role: "CTO, D-Ready (Digital Readiness & Intelligent Systems Ltd)",
+      relation: "Works with him on RAISE-Me",
+      initials: "S",
+      tone: "pink",
+    },
+    {
+      quote:
+        "It was a simple idea, but it showed clear thinking about the problem. […] He tends to finish what he starts.",
+      more:
+        "“Rather than removing them or treating them as plain symbols, they converted each emoji into its meaning and used that as context for the model, and they showed that the same model did noticeably worse on the same data without this step. It was a simple idea, but it showed clear thinking about the problem. […] I have found him sincere and hard-working, and he tends to finish what he starts.”",
+      name: "Prof. Dr. Mohammad Shafiul Alam",
+      role: "Professor, Computer Science and Engineering, AUST",
+      relation: "Chaired his thesis defence board",
+      initials: "MA",
+      tone: "yellow",
+    },
+    {
+      quote: "He is hard-working and keeps improving his work after it is graded, not only before.",
+      more:
+        "“Combining image processing, sequence learning and simple language modelling in one pipeline was a fresh idea for a student project. It was ranked first among the 20 projects in the lab that semester […] He is hard-working and keeps improving his work after it is graded, not only before.”",
+      name: "Md. Reasad Zaman Chowdhury",
+      role: "Lecturer, Computer Science and Engineering, AUST",
+      relation: "Taught his Soft Computing Lab",
+      initials: "RC",
+      tone: "lavender",
+    },
   ],
 
   education: {
