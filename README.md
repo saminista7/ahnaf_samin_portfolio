@@ -1,28 +1,29 @@
-# Personal Portfolio
+# ahnaf-samin-portfolio
 
-A personal portfolio website showcasing research publications, technical projects, professional experience, and selected work in AI engineering and software development.
+Source for my personal site: [ahnaf-samin-portfolio.vercel.app](https://ahnaf-samin-portfolio.vercel.app)
 
-## Overview
+It has my work, projects, papers and a short blog. The home page has a small physics scene built with Matter.js.
 
-The portfolio brings together research contributions, practical AI applications, and software projects in one place. It provides an overview of projects, publications, technical interests, and professional experience.
+## Built with
 
-## Featured Areas
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Matter.js for the physics, Lenis for scrolling. Blog posts are Markdown files with front matter.
 
-- **Research:** Published work in medical image classification, cybersecurity, and Bengali natural language processing.
-- **AI Engineering:** Projects involving machine learning, deep learning, LLMs, and AI agents.
-- **Software Development:** Practical applications and projects across backend and frontend development.
-- **Experience:** Professional background, technical skills, and academic achievements.
+## Run it
 
-## Tech Stack
+```bash
+npm install
+npm run dev
+```
 
-Python · Machine Learning · Deep Learning · FastAPI · Next.js · SQL · LangGraph
+Then open http://localhost:3000.
 
-## Repository
+## Where things are
 
-This repository contains the source code for the portfolio website.
+| Path | What |
+|---|---|
+| `src/data/profile.ts` | All the text on the site: experience, projects, papers, links |
+| `src/components/` | Home page, physics stage, scroll reveal |
+| `content/blog/` | Blog posts in Markdown |
+| `public/` | CV, images, favicon |
 
-**Website:** [ahnaf_samin_portfolio](https://ahnaf-samin-portfolio.vercel.app/)
-
----
-
-Topics: `portfolio` `personal-website` `developer-portfolio` `ai-engineering` `machine-learning` `research`
+Deployed on Vercel from `main`.
