@@ -140,6 +140,15 @@ export const profile = {
 
   projects: [
     {
+      name: "Quran Ustaad",
+      description:
+        "A prototype for learning Quran recitation. Tap any word to hear that exact word and get its tajweed rules explained, built on a Python pipeline with a rule engine I wrote for tajweed.",
+      tech: ["Python", "JavaScript", "Web Audio API", "Text to speech"],
+      thumbnail: "/images/projects/project-quran-ustaad.png" as string | null,
+      link: "https://github.com/saminista7/quran-ustaad",
+      tone: "lime" as Tone,
+    },
+    {
       name: "Autonomous Trading Agentic AI",
       description:
         "An agentic workflow with typed tools, multi-step reasoning, validated outputs and deterministic guardrails on every action.",
