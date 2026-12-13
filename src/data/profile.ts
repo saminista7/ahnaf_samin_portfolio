@@ -140,6 +140,33 @@ export const profile = {
 
   projects: [
     {
+      name: "Zero-Downtime Delivery on Kubernetes",
+      description:
+        "A Helm chart and pipeline that roll out a new version under live traffic on a three node cluster and fail the build if one request is dropped. A broken release rolls itself back.",
+      tech: ["Kubernetes", "Helm", "GitHub Actions", "Docker", "PostgreSQL"],
+      thumbnail: null as string | null,
+      link: "https://github.com/saminista7/k8s-zero-downtime-delivery",
+      tone: "yellow" as Tone,
+    },
+    {
+      name: "Serverless Ingest on AWS with Terraform",
+      description:
+        "A Terraform module for an S3, SQS, Lambda and DynamoDB pipeline. CI creates it on an AWS emulator, pushes files through it, checks the dead letter path, and tears it down.",
+      tech: ["Terraform", "AWS", "Lambda", "Python", "checkov"],
+      thumbnail: null as string | null,
+      link: "https://github.com/saminista7/terraform-serverless-ingest",
+      tone: "pink" as Tone,
+    },
+    {
+      name: "Chat App with Docker Compose",
+      description:
+        "A real-time chat app run the way a small service would be: nginx in front, two app containers sharing messages through Redis, Prometheus and Grafana, and a deploy script that rolls back.",
+      tech: ["Docker Compose", "nginx", "Redis", "Prometheus", "Grafana"],
+      thumbnail: null as string | null,
+      link: "https://github.com/saminista7/chat-app-docker-deploy",
+      tone: "lavender" as Tone,
+    },
+    {
       name: "Quran Ustaad",
       description:
         "A prototype for learning Quran recitation. Tap any word to hear that exact word and get its tajweed rules explained, built on a Python pipeline with a rule engine I wrote for tajweed.",
